@@ -1,0 +1,19 @@
+{
+  "dwg": "C:\\Users\\Hide\\v2_Thermal_Desktop_Models\\research_thermal_model\\research_thermal_model.dwg",
+  "n_nodes": 154,
+  "n_conductors": 0,
+  "n_contactors": 8,
+  "n_heat_loads": 4,
+  "n_heaters": 0,
+  "n_symbols": 71,
+  "n_thermo_props": 27,
+  "n_optical_props": 40,
+  "n_rectangles": 6,
+  "n_polygons": 0,
+  "errors": [],
+  "notes": [
+    "Numeric fields with units are GetValueSI() values when OpenTD provides them.",
+    "Rectangle coordinates stay in the DWG unit. The current mapper file is in mm.",
+    "searchXREFS is false: external references are not included."
+  ]
+}

@@ -1,0 +1,5 @@
+name,handle,submodel,type,applied_type,value,value_exp,enabled_exp
+,7CA8,"{""name"": ""PCDU""}",LOAD,SOLID,0.0,IS_COMPO_PCDU*INT_HEAT_PCDU,
+,7CA9,"{""name"": ""STT""}",LOAD,SOLID,0.0,IS_COMPO_STT*INT_HEAT_STT,
+,7CAA,"{""name"": ""LCT""}",LOAD,SOLID,0.0,IS_COMPO_LCT*INT_HEAT_LCT,
+,7CB7,"{""name"": ""PROP""}",LOAD,SOLID,0.0,IS_COMPO_PROP*INT_HEAT_PROP,

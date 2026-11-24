@@ -1,0 +1,644 @@
+[
+  {
+    "handle": "75B0",
+    "comment": "",
+    "x_max": 0.59,
+    "y_max": 0.6,
+    "x_max_exp": "sat_size_x",
+    "y_max_exp": "sat_size_y",
+    "top_submodel": {
+      "name": "PANEL_MZ"
+    },
+    "bot_submodel": {
+      "name": "PANEL_MZ"
+    },
+    "top_start_id": 101,
+    "bot_start_id": 101,
+    "breakdown_u": {
+      "num": 5,
+      "num_exp": "",
+      "spacing_type": "<class 'OpenTDv241.SpacingType'>",
+      "spacing": "EQUAL",
+      "boundaries": [
+        0.125,
+        0.375,
+        0.625,
+        0.875
+      ]
+    },
+    "breakdown_v": {
+      "num": 5,
+      "num_exp": "",
+      "spacing_type": "<class 'OpenTDv241.SpacingType'>",
+      "spacing": "EQUAL",
+      "boundaries": [
+        0.125,
+        0.375,
+        0.625,
+        0.875
+      ]
+    },
+    "top_optical": "PANEL_MZ",
+    "bot_optical": "Black",
+    "top_material": "A5052",
+    "bot_material": "DEFAULT",
+    "top_thickness": 0.009999999776482582,
+    "bot_thickness": 0.0010000000474974513,
+    "analysis_groups": [
+      {
+        "name": "BASE"
+      }
+    ],
+    "top_node_names": [
+      "PANEL_MZ.101",
+      "PANEL_MZ.113",
+      "PANEL_MZ.124",
+      "PANEL_MZ.135",
+      "PANEL_MZ.146",
+      "PANEL_MZ.157",
+      "PANEL_MZ.168",
+      "PANEL_MZ.179",
+      "PANEL_MZ.190",
+      "PANEL_MZ.102",
+      "PANEL_MZ.104",
+      "PANEL_MZ.105",
+      "PANEL_MZ.106",
+      "PANEL_MZ.107",
+      "PANEL_MZ.108",
+      "PANEL_MZ.109",
+      "PANEL_MZ.110",
+      "PANEL_MZ.111",
+      "PANEL_MZ.112",
+      "PANEL_MZ.114",
+      "PANEL_MZ.115",
+      "PANEL_MZ.116",
+      "PANEL_MZ.117",
+      "PANEL_MZ.118",
+      "PANEL_MZ.119"
+    ],
+    "bot_node_names": [
+      "PANEL_MZ.101",
+      "PANEL_MZ.113",
+      "PANEL_MZ.124",
+      "PANEL_MZ.135",
+      "PANEL_MZ.146",
+      "PANEL_MZ.157",
+      "PANEL_MZ.168",
+      "PANEL_MZ.179",
+      "PANEL_MZ.190",
+      "PANEL_MZ.102",
+      "PANEL_MZ.104",
+      "PANEL_MZ.105",
+      "PANEL_MZ.106",
+      "PANEL_MZ.107",
+      "PANEL_MZ.108",
+      "PANEL_MZ.109",
+      "PANEL_MZ.110",
+      "PANEL_MZ.111",
+      "PANEL_MZ.112",
+      "PANEL_MZ.114",
+      "PANEL_MZ.115",
+      "PANEL_MZ.116",
+      "PANEL_MZ.117",
+      "PANEL_MZ.118",
+      "PANEL_MZ.119"
+    ],
+    "use_top_mli": 0,
+    "use_bot_mli": 0
+  },
+  {
+    "handle": "7680",
+    "comment": "",
+    "x_max": 0.99,
+    "y_max": 0.6,
+    "x_max_exp": "sat_size_z",
+    "y_max_exp": "sat_size_y",
+    "top_submodel": {
+      "name": "PANEL_PX"
+    },
+    "bot_submodel": {
+      "name": "PANEL_PX"
+    },
+    "top_start_id": 1,
+    "bot_start_id": 1,
+    "breakdown_u": {
+      "num": 5,
+      "num_exp": "",
+      "spacing_type": "<class 'OpenTDv241.SpacingType'>",
+      "spacing": "EQUAL",
+      "boundaries": [
+        0.125,
+        0.375,
+        0.625,
+        0.875
+      ]
+    },
+    "breakdown_v": {
+      "num": 5,
+      "num_exp": "",
+      "spacing_type": "<class 'OpenTDv241.SpacingType'>",
+      "spacing": "EQUAL",
+      "boundaries": [
+        0.125,
+        0.375,
+        0.625,
+        0.875
+      ]
+    },
+    "top_optical": "PANEL_PX",
+    "bot_optical": "Black",
+    "top_material": "A5052",
+    "bot_material": "DEFAULT",
+    "top_thickness": 0.009999999776482582,
+    "bot_thickness": 0.0010000000474974513,
+    "analysis_groups": [
+      {
+        "name": "BASE"
+      }
+    ],
+    "top_node_names": [
+      "PANEL_PX.1",
+      "PANEL_PX.2",
+      "PANEL_PX.3",
+      "PANEL_PX.4",
+      "PANEL_PX.5",
+      "PANEL_PX.6",
+      "PANEL_PX.7",
+      "PANEL_PX.8",
+      "PANEL_PX.9",
+      "PANEL_PX.10",
+      "PANEL_PX.11",
+      "PANEL_PX.12",
+      "PANEL_PX.13",
+      "PANEL_PX.14",
+      "PANEL_PX.15",
+      "PANEL_PX.16",
+      "PANEL_PX.17",
+      "PANEL_PX.18",
+      "PANEL_PX.19",
+      "PANEL_PX.20",
+      "PANEL_PX.21",
+      "PANEL_PX.22",
+      "PANEL_PX.23",
+      "PANEL_PX.24",
+      "PANEL_PX.25"
+    ],
+    "bot_node_names": [
+      "PANEL_PX.1",
+      "PANEL_PX.2",
+      "PANEL_PX.3",
+      "PANEL_PX.4",
+      "PANEL_PX.5",
+      "PANEL_PX.6",
+      "PANEL_PX.7",
+      "PANEL_PX.8",
+      "PANEL_PX.9",
+      "PANEL_PX.10",
+      "PANEL_PX.11",
+      "PANEL_PX.12",
+      "PANEL_PX.13",
+      "PANEL_PX.14",
+      "PANEL_PX.15",
+      "PANEL_PX.16",
+      "PANEL_PX.17",
+      "PANEL_PX.18",
+      "PANEL_PX.19",
+      "PANEL_PX.20",
+      "PANEL_PX.21",
+      "PANEL_PX.22",
+      "PANEL_PX.23",
+      "PANEL_PX.24",
+      "PANEL_PX.25"
+    ],
+    "use_top_mli": 0,
+    "use_bot_mli": 0
+  },
+  {
+    "handle": "7817",
+    "comment": "",
+    "x_max": 0.99,
+    "y_max": 0.6,
+    "x_max_exp": "sat_size_z",
+    "y_max_exp": "sat_size_y",
+    "top_submodel": {
+      "name": "PANEL_MX"
+    },
+    "bot_submodel": {
+      "name": "PANEL_MX"
+    },
+    "top_start_id": 1,
+    "bot_start_id": 1,
+    "breakdown_u": {
+      "num": 5,
+      "num_exp": "",
+      "spacing_type": "<class 'OpenTDv241.SpacingType'>",
+      "spacing": "EQUAL",
+      "boundaries": [
+        0.125,
+        0.375,
+        0.625,
+        0.875
+      ]
+    },
+    "breakdown_v": {
+      "num": 5,
+      "num_exp": "",
+      "spacing_type": "<class 'OpenTDv241.SpacingType'>",
+      "spacing": "EQUAL",
+      "boundaries": [
+        0.125,
+        0.375,
+        0.625,
+        0.875
+      ]
+    },
+    "top_optical": "PANEL_MX",
+    "bot_optical": "Black",
+    "top_material": "A5052",
+    "bot_material": "DEFAULT",
+    "top_thickness": 0.009999999776482582,
+    "bot_thickness": 0.0010000000474974513,
+    "analysis_groups": [
+      {
+        "name": "BASE"
+      }
+    ],
+    "top_node_names": [
+      "PANEL_MX.1",
+      "PANEL_MX.2",
+      "PANEL_MX.3",
+      "PANEL_MX.4",
+      "PANEL_MX.5",
+      "PANEL_MX.6",
+      "PANEL_MX.7",
+      "PANEL_MX.8",
+      "PANEL_MX.9",
+      "PANEL_MX.10",
+      "PANEL_MX.11",
+      "PANEL_MX.12",
+      "PANEL_MX.13",
+      "PANEL_MX.14",
+      "PANEL_MX.15",
+      "PANEL_MX.16",
+      "PANEL_MX.17",
+      "PANEL_MX.18",
+      "PANEL_MX.19",
+      "PANEL_MX.20",
+      "PANEL_MX.21",
+      "PANEL_MX.22",
+      "PANEL_MX.23",
+      "PANEL_MX.24",
+      "PANEL_MX.25"
+    ],
+    "bot_node_names": [
+      "PANEL_MX.1",
+      "PANEL_MX.2",
+      "PANEL_MX.3",
+      "PANEL_MX.4",
+      "PANEL_MX.5",
+      "PANEL_MX.6",
+      "PANEL_MX.7",
+      "PANEL_MX.8",
+      "PANEL_MX.9",
+      "PANEL_MX.10",
+      "PANEL_MX.11",
+      "PANEL_MX.12",
+      "PANEL_MX.13",
+      "PANEL_MX.14",
+      "PANEL_MX.15",
+      "PANEL_MX.16",
+      "PANEL_MX.17",
+      "PANEL_MX.18",
+      "PANEL_MX.19",
+      "PANEL_MX.20",
+      "PANEL_MX.21",
+      "PANEL_MX.22",
+      "PANEL_MX.23",
+      "PANEL_MX.24",
+      "PANEL_MX.25"
+    ],
+    "use_top_mli": 0,
+    "use_bot_mli": 0
+  },
+  {
+    "handle": "794A",
+    "comment": "",
+    "x_max": 0.99,
+    "y_max": 0.59,
+    "x_max_exp": "sat_size_z",
+    "y_max_exp": "sat_size_x",
+    "top_submodel": {
+      "name": "PANEL_PY"
+    },
+    "bot_submodel": {
+      "name": "PANEL_PY"
+    },
+    "top_start_id": 1,
+    "bot_start_id": 1,
+    "breakdown_u": {
+      "num": 5,
+      "num_exp": "",
+      "spacing_type": "<class 'OpenTDv241.SpacingType'>",
+      "spacing": "EQUAL",
+      "boundaries": [
+        0.125,
+        0.375,
+        0.625,
+        0.875
+      ]
+    },
+    "breakdown_v": {
+      "num": 5,
+      "num_exp": "",
+      "spacing_type": "<class 'OpenTDv241.SpacingType'>",
+      "spacing": "EQUAL",
+      "boundaries": [
+        0.125,
+        0.375,
+        0.625,
+        0.875
+      ]
+    },
+    "top_optical": "PANEL_PY",
+    "bot_optical": "Black",
+    "top_material": "A5052",
+    "bot_material": "DEFAULT",
+    "top_thickness": 0.009999999776482582,
+    "bot_thickness": 0.0010000000474974513,
+    "analysis_groups": [
+      {
+        "name": "BASE"
+      }
+    ],
+    "top_node_names": [
+      "PANEL_PY.1",
+      "PANEL_PY.2",
+      "PANEL_PY.3",
+      "PANEL_PY.4",
+      "PANEL_PY.5",
+      "PANEL_PY.6",
+      "PANEL_PY.7",
+      "PANEL_PY.8",
+      "PANEL_PY.9",
+      "PANEL_PY.10",
+      "PANEL_PY.11",
+      "PANEL_PY.12",
+      "PANEL_PY.13",
+      "PANEL_PY.14",
+      "PANEL_PY.15",
+      "PANEL_PY.16",
+      "PANEL_PY.17",
+      "PANEL_PY.18",
+      "PANEL_PY.19",
+      "PANEL_PY.20",
+      "PANEL_PY.21",
+      "PANEL_PY.22",
+      "PANEL_PY.23",
+      "PANEL_PY.24",
+      "PANEL_PY.25"
+    ],
+    "bot_node_names": [
+      "PANEL_PY.1",
+      "PANEL_PY.2",
+      "PANEL_PY.3",
+      "PANEL_PY.4",
+      "PANEL_PY.5",
+      "PANEL_PY.6",
+      "PANEL_PY.7",
+      "PANEL_PY.8",
+      "PANEL_PY.9",
+      "PANEL_PY.10",
+      "PANEL_PY.11",
+      "PANEL_PY.12",
+      "PANEL_PY.13",
+      "PANEL_PY.14",
+      "PANEL_PY.15",
+      "PANEL_PY.16",
+      "PANEL_PY.17",
+      "PANEL_PY.18",
+      "PANEL_PY.19",
+      "PANEL_PY.20",
+      "PANEL_PY.21",
+      "PANEL_PY.22",
+      "PANEL_PY.23",
+      "PANEL_PY.24",
+      "PANEL_PY.25"
+    ],
+    "use_top_mli": 0,
+    "use_bot_mli": 0
+  },
+  {
+    "handle": "7A7E",
+    "comment": "",
+    "x_max": 0.99,
+    "y_max": 0.59,
+    "x_max_exp": "sat_size_z",
+    "y_max_exp": "sat_size_x",
+    "top_submodel": {
+      "name": "PANEL_MY"
+    },
+    "bot_submodel": {
+      "name": "PANEL_MY"
+    },
+    "top_start_id": 1,
+    "bot_start_id": 1,
+    "breakdown_u": {
+      "num": 5,
+      "num_exp": "",
+      "spacing_type": "<class 'OpenTDv241.SpacingType'>",
+      "spacing": "EQUAL",
+      "boundaries": [
+        0.125,
+        0.375,
+        0.625,
+        0.875
+      ]
+    },
+    "breakdown_v": {
+      "num": 5,
+      "num_exp": "",
+      "spacing_type": "<class 'OpenTDv241.SpacingType'>",
+      "spacing": "EQUAL",
+      "boundaries": [
+        0.125,
+        0.375,
+        0.625,
+        0.875
+      ]
+    },
+    "top_optical": "PANEL_MY",
+    "bot_optical": "Black",
+    "top_material": "A5052",
+    "bot_material": "DEFAULT",
+    "top_thickness": 0.009999999776482582,
+    "bot_thickness": 0.0010000000474974513,
+    "analysis_groups": [
+      {
+        "name": "BASE"
+      }
+    ],
+    "top_node_names": [
+      "PANEL_MY.1",
+      "PANEL_MY.2",
+      "PANEL_MY.3",
+      "PANEL_MY.4",
+      "PANEL_MY.5",
+      "PANEL_MY.6",
+      "PANEL_MY.7",
+      "PANEL_MY.8",
+      "PANEL_MY.9",
+      "PANEL_MY.10",
+      "PANEL_MY.11",
+      "PANEL_MY.12",
+      "PANEL_MY.13",
+      "PANEL_MY.14",
+      "PANEL_MY.15",
+      "PANEL_MY.16",
+      "PANEL_MY.17",
+      "PANEL_MY.18",
+      "PANEL_MY.19",
+      "PANEL_MY.20",
+      "PANEL_MY.21",
+      "PANEL_MY.22",
+      "PANEL_MY.23",
+      "PANEL_MY.24",
+      "PANEL_MY.25"
+    ],
+    "bot_node_names": [
+      "PANEL_MY.1",
+      "PANEL_MY.2",
+      "PANEL_MY.3",
+      "PANEL_MY.4",
+      "PANEL_MY.5",
+      "PANEL_MY.6",
+      "PANEL_MY.7",
+      "PANEL_MY.8",
+      "PANEL_MY.9",
+      "PANEL_MY.10",
+      "PANEL_MY.11",
+      "PANEL_MY.12",
+      "PANEL_MY.13",
+      "PANEL_MY.14",
+      "PANEL_MY.15",
+      "PANEL_MY.16",
+      "PANEL_MY.17",
+      "PANEL_MY.18",
+      "PANEL_MY.19",
+      "PANEL_MY.20",
+      "PANEL_MY.21",
+      "PANEL_MY.22",
+      "PANEL_MY.23",
+      "PANEL_MY.24",
+      "PANEL_MY.25"
+    ],
+    "use_top_mli": 0,
+    "use_bot_mli": 0
+  },
+  {
+    "handle": "7B7F",
+    "comment": "",
+    "x_max": 0.59,
+    "y_max": 0.6,
+    "x_max_exp": "sat_size_x",
+    "y_max_exp": "sat_size_y",
+    "top_submodel": {
+      "name": "PANEL_PZ"
+    },
+    "bot_submodel": {
+      "name": "PANEL_PZ"
+    },
+    "top_start_id": 1,
+    "bot_start_id": 1,
+    "breakdown_u": {
+      "num": 5,
+      "num_exp": "",
+      "spacing_type": "<class 'OpenTDv241.SpacingType'>",
+      "spacing": "EQUAL",
+      "boundaries": [
+        0.125,
+        0.375,
+        0.625,
+        0.875
+      ]
+    },
+    "breakdown_v": {
+      "num": 5,
+      "num_exp": "",
+      "spacing_type": "<class 'OpenTDv241.SpacingType'>",
+      "spacing": "EQUAL",
+      "boundaries": [
+        0.125,
+        0.375,
+        0.625,
+        0.875
+      ]
+    },
+    "top_optical": "PANEL_PZ",
+    "bot_optical": "Black",
+    "top_material": "A5052",
+    "bot_material": "DEFAULT",
+    "top_thickness": 0.009999999776482582,
+    "bot_thickness": 0.0010000000474974513,
+    "analysis_groups": [
+      {
+        "name": "BASE"
+      }
+    ],
+    "top_node_names": [
+      "PANEL_PZ.1",
+      "PANEL_PZ.2",
+      "PANEL_PZ.3",
+      "PANEL_PZ.4",
+      "PANEL_PZ.5",
+      "PANEL_PZ.6",
+      "PANEL_PZ.7",
+      "PANEL_PZ.8",
+      "PANEL_PZ.9",
+      "PANEL_PZ.10",
+      "PANEL_PZ.11",
+      "PANEL_PZ.12",
+      "PANEL_PZ.13",
+      "PANEL_PZ.14",
+      "PANEL_PZ.15",
+      "PANEL_PZ.16",
+      "PANEL_PZ.17",
+      "PANEL_PZ.18",
+      "PANEL_PZ.19",
+      "PANEL_PZ.20",
+      "PANEL_PZ.21",
+      "PANEL_PZ.22",
+      "PANEL_PZ.23",
+      "PANEL_PZ.24",
+      "PANEL_PZ.25"
+    ],
+    "bot_node_names": [
+      "PANEL_PZ.1",
+      "PANEL_PZ.2",
+      "PANEL_PZ.3",
+      "PANEL_PZ.4",
+      "PANEL_PZ.5",
+      "PANEL_PZ.6",
+      "PANEL_PZ.7",
+      "PANEL_PZ.8",
+      "PANEL_PZ.9",
+      "PANEL_PZ.10",
+      "PANEL_PZ.11",
+      "PANEL_PZ.12",
+      "PANEL_PZ.13",
+      "PANEL_PZ.14",
+      "PANEL_PZ.15",
+      "PANEL_PZ.16",
+      "PANEL_PZ.17",
+      "PANEL_PZ.18",
+      "PANEL_PZ.19",
+      "PANEL_PZ.20",
+      "PANEL_PZ.21",
+      "PANEL_PZ.22",
+      "PANEL_PZ.23",
+      "PANEL_PZ.24",
+      "PANEL_PZ.25"
+    ],
+    "use_top_mli": 0,
+    "use_bot_mli": 0
+  }
+]

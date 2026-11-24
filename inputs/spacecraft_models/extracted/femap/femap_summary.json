@@ -1,0 +1,14 @@
+{
+  "model": "C:\\Users\\Hide\\Femap\\research_model\\research_model.modfem",
+  "n_nodes": 30646,
+  "n_elements": 30646,
+  "n_properties": 5,
+  "n_materials": 2,
+  "n_constraint_sets": 3,
+  "n_constraints": 3,
+  "errors": [],
+  "notes": [
+    "Node coordinates are Femap model units. The Nastran deck for this model is in meters.",
+    "Constraint dof_labels are tx ty tz rx ry rz from feBCNode.dof(0..5)."
+  ]
+}

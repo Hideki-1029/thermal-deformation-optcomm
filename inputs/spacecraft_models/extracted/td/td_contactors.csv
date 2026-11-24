@@ -1,0 +1,9 @@
+name,handle,from_surface,to_surface,contact_cond,contact_cond_exp,enabled,is_radiation,comment
+,7BE4,"[{""handle"": ""7B7F""}]","[{""handle"": ""7817""}, {""handle"": ""7A7E""}, {""handle"": ""7680""}, {""handle"": ""794A""}]",2.4999999441206455,panel_edge_conductance_per_mm,,0,
+,7BE7,"[{""handle"": ""75B0""}]","[{""handle"": ""7817""}, {""handle"": ""794A""}, {""handle"": ""7680""}, {""handle"": ""7A7E""}]",2.4999999441206455,panel_edge_conductance_per_mm,,0,
+,7BEA,"[{""handle"": ""7680""}]","[{""handle"": ""794A""}, {""handle"": ""7A7E""}]",2.4999999441206455,panel_edge_conductance_per_mm,,0,
+,7BEF,"[{""handle"": ""7817""}]","[{""handle"": ""7A7E""}, {""handle"": ""794A""}]",2.4999999441206455,panel_edge_conductance_per_mm,,0,
+,7C9F,"[{""handle"": ""7C9D""}]","[{""handle"": ""7A7E""}]",0.800000011920929,COND_PCDU_PANEL_ABS,,0,
+,7CA2,"[{""handle"": ""7C94""}]","[{""handle"": ""7B7F""}]",0.11999999731779099,COND_STT_PANEL_ABS,,0,
+,7CA5,"[{""handle"": ""7C8B""}]","[{""handle"": ""75B0""}]",0.11999999731779099,COND_LCT_PANEL_ABS,,0,
+,7CB4,"[{""handle"": ""7CB2""}]","[{""handle"": ""794A""}]",0.6000000238418579,COND_PROP_PANEL_ABS,,0,

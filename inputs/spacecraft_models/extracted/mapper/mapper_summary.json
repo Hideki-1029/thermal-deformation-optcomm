@@ -1,0 +1,8 @@
+{
+  "source": "C:\\Users\\Hide\\Femap\\research_model\\04_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5\\mapper_from_TD\\outputMapSummaryGridPoints.txt",
+  "case_dir": "C:\\Users\\Hide\\Femap\\research_model\\04_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5",
+  "n_grid_points": 30646,
+  "files": [
+    "mapper_grid_points.csv"
+  ]
+}

@@ -1,0 +1,78 @@
+name,value,group,description,type,output
+Airtemp,20,general,deg C,DOUBLE,VALUE
+COND_LCT_PANEL_ABS,"STD_COND_M2_PER_SCREW*4
+",config_conductance,,DOUBLE,VALUE
+COND_PCDU_PANEL_ABS,"STD_COND_M4_PER_SCREW*8
+",config_conductance,,DOUBLE,VALUE
+COND_PROP_PANEL_ABS,STD_COND_M3_PER_SCREW*12,config_conductance,,DOUBLE,VALUE
+COND_STT_PANEL_ABS,STD_COND_M2_PER_SCREW*4,config_conductance,,DOUBLE,VALUE
+hrBetaAngle,-81.82,orbital,,DOUBLE,EXPRESSION
+hrEccen,0,orbital,,DOUBLE,EXPRESSION
+hrIllum,0,orbital,,DOUBLE,VALUE
+hrMeanAnom,10,orbital,,DOUBLE,EXPRESSION
+hrPeriod,5917.59,orbital,"Always in current user units. If programming, use hrPeriodSec so that conversion are correct",DOUBLE,EXPRESSION
+hrPeriodSec,5917.59,orbital,,DOUBLE,EXPRESSION
+hrPlanetX,-0.990128,orbital,,DOUBLE,EXPRESSION
+hrPlanetY,1.401218281538e-01  ,orbital,,DOUBLE,EXPRESSION
+hrPlanetZ,0.00346308,orbital,,DOUBLE,EXPRESSION
+hrPos,1,orbital,,DOUBLE,EXPRESSION
+hrShadowEntry,-1,orbital,,DOUBLE,EXPRESSION
+hrShadowExit,-1,orbital,,DOUBLE,EXPRESSION
+hrSpeed,7.508,orbital,,DOUBLE,EXPRESSION
+hrSubSolarMeanAnom,-2.768354794747e-11 ,orbital,-180 to 180,DOUBLE,EXPRESSION
+hrSubSolarTrueAnom,-2.768595587752e-11 ,orbital,-180 to 180,DOUBLE,EXPRESSION
+hrSunX,7.88861e-31,orbital,,DOUBLE,EXPRESSION
+hrSunY,-1,orbital,,DOUBLE,EXPRESSION
+hrSunZ,-2.653433028854e-14 ,orbital,,DOUBLE,EXPRESSION
+hrTime,1.643774890075e+02  ,orbital,"Always in current user units. If programming, use hrTimeSec so that conversion are correct",DOUBLE,EXPRESSION
+hrTimeSec,1.643774890075e+02  ,orbital,,DOUBLE,EXPRESSION
+hrTimeShadowEntry,-1,orbital,,DOUBLE,EXPRESSION
+hrTimeShadowEntrySec,-1,orbital,,DOUBLE,EXPRESSION
+hrTimeShadowExit,-1,orbital,,DOUBLE,EXPRESSION
+hrTimeShadowExitSec,-1,orbital,,DOUBLE,EXPRESSION
+hrTrueAnom,10,orbital,,DOUBLE,EXPRESSION
+hrVelocityX,0,orbital,,DOUBLE,EXPRESSION
+hrVelocityY,2.470725888980e-02  ,orbital,,DOUBLE,EXPRESSION
+hrVelocityZ,-0.999695,orbital,,DOUBLE,EXPRESSION
+INT_HEAT_LCT,10,heat,,DOUBLE,VALUE
+INT_HEAT_PCDU,10,heat,,DOUBLE,VALUE
+INT_HEAT_PROP,25,heat,,DOUBLE,VALUE
+INT_HEAT_STT,"1.5
+",heat,,DOUBLE,VALUE
+IS_COMPO_LCT,0,control,,DOUBLE,VALUE
+IS_COMPO_PCDU,0,control,,DOUBLE,VALUE
+IS_COMPO_PROP,0,control,,DOUBLE,VALUE
+IS_COMPO_STT,0,control,,DOUBLE,VALUE
+logic_sun,(hrIllum == 0) || (hrIllum == 2),general,日照時または蝕明けの時、1を返し、それ以外の場合（蝕中・蝕入り）は0を返す。,DOUBLE,VALUE
+MX_alpha,0.15,optical,"alodine1000
+",DOUBLE,VALUE
+MX_ips,0.038,optical,alodine1000,DOUBLE,VALUE
+MY_alpha,0.974,optical,Black,DOUBLE,VALUE
+MY_ips,0.92,optical,Black,DOUBLE,VALUE
+MZ_alpha,0.15,optical,alodine1000,DOUBLE,VALUE
+MZ_ips,0.038,optical,alodine1000,DOUBLE,VALUE
+panel_edge_conductance_per_mm,STD_COND_M6_PER_AREA_mm2*10,config_conductance,厚さ10mmのパネル同士のエッジコンダクタンス,DOUBLE,VALUE
+PX_alpha,0.15,optical,alodine1000,DOUBLE,VALUE
+PX_ips,0.038,optical,"alodine1000
+",DOUBLE,VALUE
+PY_alpha,0.15,optical,alodine1000,DOUBLE,VALUE
+PY_ips,0.038,optical,alodine1000,DOUBLE,VALUE
+PZ_alpha,0.15,optical,alodine1000,DOUBLE,VALUE
+PZ_ips,0.038,optical,PZ_ips,DOUBLE,VALUE
+sat_size_x,590,structure,,DOUBLE,VALUE
+sat_size_y,"600
+",structure,,DOUBLE,VALUE
+sat_size_z,990,structure,,DOUBLE,VALUE
+STD_COND_L_GEL_PER_AREA_mm2,2.4 / 0.4 / 1000,standard conductance,2.4W/mKのラムダゲルを厚み0.4mmで使用,DOUBLE,VALUE
+STD_COND_M2_PER_AREA_mm2,0.000075,standard conductance,M3の3/4程度,DOUBLE,VALUE
+STD_COND_M2_PER_SCREW,0.03,standard conductance,M2ねじ１本分,DOUBLE,VALUE
+STD_COND_M3_PER_AREA_mm2,0.05 / 800,standard conductance,1本（0.05W/K)で800mm2の領域を占める想定,DOUBLE,VALUE
+STD_COND_M3_PER_SCREW,0.05,standard conductance,M3ねじ１本分,DOUBLE,VALUE
+STD_COND_M4_PER_SCREW,0.1,standard conductance,M4ねじ1本分。熱系高本の設定の仮置き値,DOUBLE,VALUE
+STD_COND_M6_PER_AREA_mm2,0.2 / 800,standard conductance,1本（0.2W/K)で800mm2の領域を占める想定,DOUBLE,VALUE
+STD_COND_M6_PER_SCREW,0.2,standard conductance,M6ねじ１本分,DOUBLE,VALUE
+STD_COND_RTV_PER_AREA_mm2,0.001,standard conductance,0.5 W/mKのRTVを0.5mmで塗布,DOUBLE,VALUE
+STD_COND_SPACER_M3_PER_AREA_mm2,0.00001,standard conductance,M3ねじの1/10,DOUBLE,VALUE
+STD_COND_SPACER_M3_PER_SCREW,STD_COND_M3_PER_SCREW/10,standard conductance,M3ねじの1/10,DOUBLE,VALUE
+STD_COND_SPACER_M4_PER_SCREW,STD_COND_M4_PER_SCREW/10,standard conductance,M4ねじの1/10（M3ねじと同様の締結手法）,DOUBLE,VALUE
+STD_COND_TPLI_PER_AREA_mm2,2.7 / 0.5 / 1000,standard conductance,2.7W/mKのTpliを厚み0.5mmで使用,DOUBLE,VALUE
