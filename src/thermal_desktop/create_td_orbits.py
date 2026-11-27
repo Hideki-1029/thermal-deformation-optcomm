@@ -2,7 +2,9 @@
 Create Thermal Desktop Orbit objects from orbit_catalog rows.
 
 Human inputs (white columns up to ``notes``):
-  sun_face, constraint_target, constraint_face, Keplerian fields
+  sun_face, constraint_target, constraint_face, Keplerian fields,
+  solar_w_per_mm2, albedo, ir_planet_k (ir_w_per_mm2 if the temperature is blank),
+  ra_sun_deg, periap_argument_deg
 
 TD internals (pointing / Rot*) are derived from a fixed recipe used by the
 existing *_SUN orbits:
@@ -51,6 +53,11 @@ _SUN_FACE_ROT_DEG: dict[str, tuple[float, float, float]] = {
 _DEFAULT_RAAN_DEG = 270.0  # same proxy as HOT dawn-dusk orbits when catalog blank
 _DEFAULT_ORBIT_INCREMENTS = 36  # match existing research *_SUN orbits
 
+# Catalog flux columns are W/mm^2. PlanetData.solarFluxWm2 is W/m^2.
+_W_PER_MM2_TO_W_PER_M2 = 1.0e6
+# TD IR Planetshine stores a black-body temperature and assumes emissivity 1.
+_SIGMA_W_M2_K4 = 5.67e-8
+
 
 def _log(msg: str) -> None:
     print(msg, flush=True)
@@ -76,6 +83,50 @@ def _cell_float(value: Any) -> float | None:
         return float(text)
     except ValueError:
         return None
+
+
+def heating_environment_from_row(row: pd.Series) -> dict[str, float]:
+    """Solar flux, albedo, and planet-IR temperature from a catalog row.
+
+    ``ir_planet_k`` is the temperature written to TD. ``ir_w_per_mm2`` is used
+    only when that temperature is blank.
+    """
+    out: dict[str, float] = {}
+    solar = _cell_float(row.get("solar_w_per_mm2"))
+    if solar is not None:
+        out["solar_w_m2"] = solar * _W_PER_MM2_TO_W_PER_M2
+    albedo = _cell_float(row.get("albedo"))
+    if albedo is not None:
+        out["albedo"] = albedo
+    ir_k = _cell_float(row.get("ir_planet_k"))
+    if ir_k is not None:
+        out["planet_ir_k"] = ir_k
+    else:
+        ir = _cell_float(row.get("ir_w_per_mm2"))
+        if ir is not None:
+            flux_w_m2 = ir * _W_PER_MM2_TO_W_PER_M2
+            out["planet_ir_k"] = (flux_w_m2 / _SIGMA_W_M2_K4) ** 0.25
+    return out
+
+
+def _apply_heating_environment(orbit: Any, row: pd.Series, name: str) -> None:
+    heat = heating_environment_from_row(row)
+    if not heat:
+        return
+    planet = orbit.PlanetData
+    if "solar_w_m2" in heat:
+        planet.solarFluxWm2 = heat["solar_w_m2"]
+    if "albedo" in heat:
+        planet.albedo = heat["albedo"]
+    if "planet_ir_k" in heat:
+        planet.subSolarTempK = heat["planet_ir_k"]
+        planet.darkSideTempK = heat["planet_ir_k"]
+        orbit.UseDarkAndSunSide = 0
+    orbit.PlanetData = planet
+    _log(
+        f"  {name}: solar={heat.get('solar_w_m2')} W/m2 "
+        f"albedo={heat.get('albedo')} planet_ir={heat.get('planet_ir_k')} K"
+    )
 
 
 def attitude_recipe(*, sun_face: str, constraint_target: str) -> dict[str, Any]:
@@ -216,9 +267,20 @@ def apply_catalog_row_to_orbit(
             "(HOT-style dawn-dusk proxy; set catalog raan_deg to override)"
         )
     od.RaAscending = _dimensional_angle(OpenTD, raan)
-    # Keep RaSun=0 like HOT when using explicit RAAN (not date-driven)
+    # Circular orbits measure true anomaly from periapsis. The hand COLD
+    # orbits use 0°. Leaving the template's 270° shifts eclipse by 90°.
+    peri = _cell_float(row.get("periap_argument_deg"))
+    if peri is None:
+        peri = 0.0
+    od.PeriapArgument = _dimensional_angle(OpenTD, peri)
+    ra_prime = _cell_float(row.get("ra_prime_deg"))
+    if ra_prime is not None:
+        od.RaPrime = _dimensional_angle(OpenTD, ra_prime)
+    ra_sun = _cell_float(row.get("ra_sun_deg"))
+    if ra_sun is None:
+        ra_sun = 0.0
     try:
-        od.RaSun = _dimensional_angle(OpenTD, 0.0)
+        od.RaSun = _dimensional_angle(OpenTD, ra_sun)
     except Exception:
         pass
     try:
@@ -227,6 +289,7 @@ def apply_catalog_row_to_orbit(
         pass
 
     od.Eccen = 0.0
+    _apply_heating_environment(orbit, row, name)
     try:
         _set_equal_orbit_increments(orbit, OpenTD, _DEFAULT_ORBIT_INCREMENTS)
     except Exception as exc:

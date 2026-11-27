@@ -13,14 +13,25 @@ shell:
   z_m: 0.99
   thickness_m: 0.01
   divisions: 5
+  # TD rectangle NodePositions. EDGE puts the 5 nodes on 0, 0.25, 0.5, 0.75, 1.
+  node_positions: EDGE
 
 thermal:
   initial_temp_c: 20.0
   inside_optical: Black
   shell_layer: STR
   component_link_layer: COMM
+  analysis_group: BASE
+  analysis_sides: BOTH
   edge_conductance_symbol: panel_edge_conductance_per_mm
   edge_conductance_w_per_k: 2.5
+  # Search distance for both edge and face contactors. The 0.1 mm face gap
+  # and the separate panel-edge nodes both sit inside this 1 mm tolerance.
+  contactor_tol_m: 0.001
+  contact_divisions: 10
+  # Face contactors need the solid off the panel. Edge contactors join panels
+  # that keep their own edge nodes.
+  face_gap_m: 0.0001
 
 # Names, colors, and on/off state copied from research_thermal_model.dwg.
 layers:
@@ -53,7 +64,28 @@ material:
   structural_density_kg_per_m3: 2685.002
   reference_temperature_c: 23.9
 
+# Hand-model solid materials. The generated drawing's A5052 record is the
+# empty 1/1/1 placeholder, so LCT and STT use A5052_generated with these
+# numbers. PCDU and PROP records are created under the hand names. Existing
+# library records are not rewritten.
+component_materials:
+  A5052:
+    conductivity_w_per_m_k: 137.0
+    density_kg_per_m3: 2680.0
+    specific_heat_j_per_kg_k: 900.0
+  CHIEF_POWER_PCDU:
+    conductivity_w_per_m_k: 137.0
+    density_kg_per_m3: 457.5609756097561
+    specific_heat_j_per_kg_k: 900.0
+  CHIEF_FF_THRUSTER:
+    conductivity_w_per_m_k: 1.7
+    density_kg_per_m3: 2000.0
+    specific_heat_j_per_kg_k: 1711.63
+
 optics:
+  CHIEF_BlackPaint:
+    alpha: 0.92
+    epsilon: 0.85
   Black:
     alpha: 0.974
     epsilon: 0.92
@@ -61,26 +93,32 @@ optics:
     alpha: 0.15
     epsilon: 0.038
     alpha_symbol: MZ_alpha
+    epsilon_symbol: MZ_ips
   PANEL_PZ:
     alpha: 0.15
     epsilon: 0.038
     alpha_symbol: PZ_alpha
+    epsilon_symbol: PZ_ips
   PANEL_MX:
     alpha: 0.15
     epsilon: 0.038
     alpha_symbol: MX_alpha
+    epsilon_symbol: MX_ips
   PANEL_PX:
     alpha: 0.15
     epsilon: 0.038
     alpha_symbol: PX_alpha
+    epsilon_symbol: PX_ips
   PANEL_MY:
     alpha: 0.974
     epsilon: 0.92
     alpha_symbol: MY_alpha
+    epsilon_symbol: MY_ips
   PANEL_PY:
     alpha: 0.15
     epsilon: 0.038
     alpha_symbol: PY_alpha
+    epsilon_symbol: PY_ips
 
 # origin is the (u,v)=(0,0) corner. x_dir / y_dir are unit vectors.
 # size_x is along x_dir, size_y along y_dir. Cross product points outward.
@@ -140,15 +178,26 @@ panels:
     size_y_symbol: sat_size_x
     outside_optical: PANEL_PY
 
+# Panel-panel contactors are edge contactors. from_marker is the hand
+# model's From edge mask. 15 is all four edges. 10 is Along X at Y=0 and
+# Along X at Ymax, the two edges that meet MY and PY.
 edge_contactors:
   - from: PANEL_MZ
     to: [PANEL_MX, PANEL_PX, PANEL_MY, PANEL_PY]
+    cond_submodel: COND_PANEL_MZ
+    from_marker: 15
   - from: PANEL_PZ
     to: [PANEL_MX, PANEL_PX, PANEL_MY, PANEL_PY]
+    cond_submodel: COND_PANEL_PZ_PXMXPYMY
+    from_marker: 15
   - from: PANEL_MX
     to: [PANEL_MY, PANEL_PY]
+    cond_submodel: COND_PANEL_MX
+    from_marker: 10
   - from: PANEL_PX
     to: [PANEL_MY, PANEL_PY]
+    cond_submodel: COND_PANEL_PX
+    from_marker: 10
 
 components:
   - name: LCT
@@ -161,6 +210,10 @@ components:
     conductance_w_per_k: 0.12
     conductance_symbol: COND_LCT_PANEL_ABS
     los: true
+    from_marker: 16
+    ray_trace: true
+    thermo_material: A5052
+    optical: CHIEF_BlackPaint
   - name: STT
     panel: PANEL_PZ
     xyz_m: [0.3, 0.3, 0.9549]
@@ -171,6 +224,10 @@ components:
     conductance_w_per_k: 0.12
     conductance_symbol: COND_STT_PANEL_ABS
     los: true
+    from_marker: 32
+    ray_trace: true
+    thermo_material: A5052
+    optical: CHIEF_BlackPaint
   - name: PCDU
     panel: PANEL_MY
     xyz_m: [0.3225, 0.0596, 0.6445]
@@ -181,6 +238,10 @@ components:
     conductance_w_per_k: 0.8
     conductance_symbol: COND_PCDU_PANEL_ABS
     los: false
+    from_marker: 4
+    ray_trace: true
+    thermo_material: CHIEF_POWER_PCDU
+    optical: CHIEF_BlackPaint
   - name: PROP
     panel: PANEL_PY
     xyz_m: [0.2525, 0.5499, 0.1525]
@@ -191,6 +252,10 @@ components:
     conductance_w_per_k: 0.6
     conductance_symbol: COND_PROP_PANEL_ABS
     los: false
+    from_marker: 8
+    ray_trace: true
+    thermo_material: CHIEF_FF_THRUSTER
+    optical: CHIEF_BlackPaint
 
 # Coarse 5x5 grid cannot sit on the hand model's 20 mm triangle.
 # These three PZ nodes are the ones around the STT center.
@@ -228,3 +293,9 @@ symbols:
   - {name: PX_alpha, value: "0.15", group: optical}
   - {name: MY_alpha, value: "0.974", group: optical}
   - {name: PY_alpha, value: "0.15", group: optical}
+  - {name: MZ_ips, value: "0.038", group: optical}
+  - {name: PZ_ips, value: "0.038", group: optical}
+  - {name: MX_ips, value: "0.038", group: optical}
+  - {name: PX_ips, value: "0.038", group: optical}
+  - {name: MY_ips, value: "0.92", group: optical}
+  - {name: PY_ips, value: "0.038", group: optical}

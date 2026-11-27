@@ -7,7 +7,7 @@ import pytest
 from src.spacecraft_model.geometry import build_mesh
 from src.spacecraft_model.femap.nastran_bdf import render_bdf
 from src.spacecraft_model.paths import DEFAULT_FEMAP_DIR, DEFAULT_TD_DWG
-from src.spacecraft_model.spec import assert_outputs_are_new, load_spec
+from src.spacecraft_model.spec import assert_outputs_are_new, component_panel_gap_m, load_spec
 
 
 def test_box_nodes_match_the_extracted_corners():
@@ -40,6 +40,43 @@ def test_box_nodes_match_the_extracted_corners():
     assert "CQUAD4,1,1," in text
     assert "SPC1,1,123," in text
     assert text.strip().endswith("ENDDATA")
+
+
+def test_contactors_match_the_hand_edge_and_face_split():
+    spec = load_spec()
+    assert spec.node_positions == "EDGE"
+    assert spec.contactor_tol_m == pytest.approx(0.001)
+    assert spec.contact_divisions == 10
+    assert spec.face_gap_m == pytest.approx(0.0001)
+    assert [(edge.cond_submodel, edge.from_marker) for edge in spec.edge_contactors] == [
+        ("COND_PANEL_MZ", 15),
+        ("COND_PANEL_PZ_PXMXPYMY", 15),
+        ("COND_PANEL_MX", 10),
+        ("COND_PANEL_PX", 10),
+    ]
+    assert [(item.name, item.from_marker, item.ray_trace) for item in spec.components] == [
+        ("LCT", 16, True),
+        ("STT", 32, True),
+        ("PCDU", 4, True),
+        ("PROP", 8, True),
+    ]
+    assert [(item.name, item.thermo_material, item.optical) for item in spec.components] == [
+        ("LCT", "A5052", "CHIEF_BlackPaint"),
+        ("STT", "A5052", "CHIEF_BlackPaint"),
+        ("PCDU", "CHIEF_POWER_PCDU", "CHIEF_BlackPaint"),
+        ("PROP", "CHIEF_FF_THRUSTER", "CHIEF_BlackPaint"),
+    ]
+    materials = {item.name: item for item in spec.component_materials}
+    assert materials["CHIEF_POWER_PCDU"].density_kg_per_m3 == pytest.approx(457.5609756097561)
+    assert materials["CHIEF_FF_THRUSTER"].conductivity_w_per_m_k == pytest.approx(1.7)
+    assert materials["CHIEF_FF_THRUSTER"].specific_heat_j_per_kg_k == pytest.approx(1711.63)
+    paint = next(item for item in spec.optics if item.name == "CHIEF_BlackPaint")
+    assert paint.alpha == pytest.approx(0.92)
+    assert paint.epsilon == pytest.approx(0.85)
+    panels = {panel.name: panel for panel in spec.panels}
+    for component in spec.components:
+        gap_m = component_panel_gap_m(panels[component.panel], component)
+        assert gap_m == pytest.approx(spec.face_gap_m, abs=1e-6)
 
 
 def test_output_paths_stay_off_the_hand_built_models():

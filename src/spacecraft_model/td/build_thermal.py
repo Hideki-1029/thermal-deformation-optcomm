@@ -16,7 +16,16 @@ from typing import Any
 from src.thermal_desktop.opentd_runtime import load_opentd
 
 from ..paths import DEFAULT_TD_DWG
-from ..spec import BusSpec, ComponentSpec, OpticalSpec, PanelSpec, SymbolSpec, load_spec
+from ..spec import (
+    BusSpec,
+    ComponentSpec,
+    OpticalSpec,
+    PanelSpec,
+    SymbolSpec,
+    ThermoMaterialSpec,
+    component_panel_gap_m,
+    load_spec,
+)
 
 
 def build_thermal(spec: BusSpec) -> dict[str, object]:
@@ -29,9 +38,25 @@ def build_thermal(spec: BusSpec) -> dict[str, object]:
         for symbol in spec.symbols:
             _symbol(td, symbol)
         material_name = _thermo(td, spec)
-        optical_names = {optical.name: _optical(td, optical) for optical in spec.optics}
+        component_optics = {component.optical for component in spec.components}
+        optical_names = {
+            optical.name: _optical(td, optical)
+            for optical in spec.optics
+            if optical.name not in component_optics
+        }
+        thermo_names = {
+            material.name: _library_thermo(td, material) for material in spec.component_materials
+        }
+        optical_names.update(
+            {
+                optical.name: _library_optical(td, optical)
+                for optical in spec.optics
+                if optical.name in component_optics
+            }
+        )
         for layer in spec.layers:
             _layer(td, layer)
+        _ensure_analysis_group(td, spec.analysis_group)
         print(f"  panels: {len(spec.panels)}", flush=True)
         for panel in spec.panels:
             print(f"  rectangle {panel.name}", flush=True)
@@ -40,18 +65,34 @@ def build_thermal(spec: BusSpec) -> dict[str, object]:
         for component in spec.components:
             print(f"  component {component.name}", flush=True)
             _submodel(td, component.name)
-            created[component.name] = _component_solid(td, opentd, component)
-        for source, targets in spec.edge_contactors:
+            created[component.name] = _component_solid(
+                opentd,
+                component,
+                thermo_names[component.thermo_material],
+                optical_names[component.optical],
+            )
+        for edge in spec.edge_contactors:
             _contactor(
                 td,
                 opentd,
-                from_items=[created[source]],
-                to_items=[created[name] for name in targets],
+                from_items=[created[edge.source]],
+                to_items=[created[name] for name in edge.targets],
                 value=spec.edge_conductance_w_per_k,
                 expression=spec.edge_conductance_symbol,
                 layer=spec.shell_layer,
+                cond_submodel=edge.cond_submodel,
+                use_face=False,
+                tol_m=spec.contactor_tol_m,
+                divisions=spec.contact_divisions,
+                from_marker=edge.from_marker,
             )
+        panels = {panel.name: panel for panel in spec.panels}
         for component in spec.components:
+            gap_m = component_panel_gap_m(panels[component.panel], component)
+            if gap_m <= 0.0:
+                raise ValueError(
+                    f"{component.name} crosses {component.panel}; face contact needs a gap"
+                )
             _contactor(
                 td,
                 opentd,
@@ -61,8 +102,18 @@ def build_thermal(spec: BusSpec) -> dict[str, object]:
                 expression=component.conductance_symbol,
                 layer=spec.component_link_layer,
                 absolute=True,
+                cond_submodel=f"COND_{component.name}_PANEL",
+                use_face=True,
+                tol_m=spec.contactor_tol_m,
+                divisions=spec.contact_divisions,
+                from_marker=component.from_marker,
+                ray_trace=component.ray_trace,
             )
             _heat_load(td, opentd, spec, component, created[component.name])
+        from .case_sets import add_case_sets, load_radiation_spec
+
+        radiation = load_radiation_spec()
+        n_cases = add_case_sets(td, opentd, spec, radiation)
         td.SaveAs(str(spec.thermal_dwg))
     finally:
         disconnect = getattr(td, "Disconnect", None)
@@ -72,9 +123,11 @@ def build_thermal(spec: BusSpec) -> dict[str, object]:
         "dwg": str(spec.thermal_dwg),
         "n_panels": len(spec.panels),
         "n_components": len(spec.components),
+        "n_cases": n_cases,
         "notes": [
-            "Radiation settings are not created. Add the analysis group in TD before a Case 04 run.",
-            "Component solids, layers, and the 1 mm contact tolerance are copied from the hand-built DWG.",
+            "Panels are in analysis group BASE, both sides.",
+            "Case Sets come from cases/case_matrix.xlsx and cases/radiation_task.yaml.",
+            "Orbit objects are still created by create_td_orbits. DataMapper is not written; the generated mesh uses node_map.csv.",
         ],
     }
 
@@ -127,6 +180,8 @@ def _optical(td: Any, optical: OpticalSpec) -> str:
     _assign_number(item, "Emis", optical.epsilon)
     if optical.alpha_symbol:
         _assign_expression(item, "alphExp", optical.alpha_symbol)
+    if optical.epsilon_symbol:
+        _assign_expression(item, "emisExp", optical.epsilon_symbol)
     _commit(item)
     return name
 
@@ -149,6 +204,100 @@ def _submodel(td: Any, name: str) -> None:
     except Exception as exc:
         if "already exists" not in str(exc):
             raise
+
+
+def _library_thermo(td: Any, material: ThermoMaterialSpec) -> str:
+    """Return a thermo record with these numbers. Do not Update an existing one."""
+    try:
+        item = td.GetThermoProps(material.name)
+    except Exception:
+        _write_thermo(td, material.name, material)
+        return material.name
+    if _thermo_matches(item, material):
+        return material.name
+    generated = f"{material.name}_generated"
+    try:
+        existing = td.GetThermoProps(generated)
+    except Exception:
+        _write_thermo(td, generated, material)
+        return generated
+    if not _thermo_matches(existing, material):
+        raise ValueError(f"{generated} does not match the hand-model {material.name} values")
+    return generated
+
+
+def _write_thermo(td: Any, name: str, material: ThermoMaterialSpec) -> None:
+    item = td.CreateThermoProps(name)
+    _assign_dimension(item, "Conductivity", material.conductivity_w_per_m_k, None)
+    _assign_dimension(item, "Density", material.density_kg_per_m3, None)
+    _assign_dimension(item, "SpecificHeat", material.specific_heat_j_per_kg_k, None)
+    _commit(item)
+
+
+def _thermo_matches(item: Any, material: ThermoMaterialSpec) -> bool:
+    return all(
+        _close(_value_si(getattr(item, field)), expected)
+        for field, expected in (
+            ("Conductivity", material.conductivity_w_per_m_k),
+            ("Density", material.density_kg_per_m3),
+            ("SpecificHeat", material.specific_heat_j_per_kg_k),
+        )
+    )
+
+
+def _library_optical(td: Any, optical: OpticalSpec) -> str:
+    """Return an optical record with these numbers. Do not Update an existing one."""
+    try:
+        item = td.GetOpticalProps(optical.name)
+    except Exception:
+        _write_optical(td, optical.name, optical)
+        return optical.name
+    if _optical_matches(item, optical):
+        return optical.name
+    generated = f"{optical.name}_generated"
+    try:
+        existing = td.GetOpticalProps(generated)
+    except Exception:
+        _write_optical(td, generated, optical)
+        return generated
+    if not _optical_matches(existing, optical):
+        raise ValueError(f"{generated} does not match the hand-model {optical.name} values")
+    return generated
+
+
+def _write_optical(td: Any, name: str, optical: OpticalSpec) -> None:
+    item = td.CreateOpticalProps(name)
+    _assign_number(item, "Alph", optical.alpha)
+    _assign_number(item, "Emis", optical.epsilon)
+    _commit(item)
+
+
+def _optical_matches(item: Any, optical: OpticalSpec) -> bool:
+    return all(
+        _close(_value_si(getattr(item, field)), expected)
+        for field, expected in (("Alph", optical.alpha), ("Emis", optical.epsilon))
+    )
+
+
+def _set_outside_optical(brick: Any, name: str) -> None:
+    from System import String
+    from System.Collections.Generic import List
+
+    faces = List[String]()
+    for _ in range(6):
+        faces.Add(name)
+    brick.OutsideOpticalProperties = faces
+
+
+def _value_si(value: Any) -> float:
+    getter = getattr(value, "GetValueSI", None)
+    if callable(getter):
+        return float(getter())
+    return float(value)
+
+
+def _close(actual: float, expected: float) -> bool:
+    return abs(actual - expected) <= 1.0e-3 * max(1.0, abs(expected))
 
 
 def _commit(item: Any) -> None:
@@ -176,7 +325,8 @@ def _rectangle(
     rect.TopStartId = 1
     rect.BotStartId = 1
     rect.TopMaterial = material_name
-    rect.BotMaterial = "DEFAULT"
+    rect.BotMaterial = material_name
+    rect.CondSubmodel = opentd.SubmodelNameData(panel.name)
     rect.TopOpticalProp = optical_names[panel.outside_optical]
     rect.BotOpticalProp = optical_names[spec.inside_optical]
     _assign_dimension(rect, "TopThickness", spec.thickness_m, None)
@@ -184,12 +334,16 @@ def _rectangle(
         breakdown = getattr(rect, name)
         breakdown.Num = spec.divisions
         setattr(rect, name, breakdown)
+    _set_enum(rect, "NodePositions", spec.node_positions)
     rect.Layer = spec.shell_layer
+    _add_analysis_group(opentd, rect, spec.analysis_group, spec.analysis_sides)
     _commit(rect)
     return rect
 
 
-def _component_solid(td: Any, opentd: Any, component: ComponentSpec) -> Any:
+def _component_solid(
+    opentd: Any, component: ComponentSpec, thermo_material: str, optical: str
+) -> Any:
     brick = td.CreateSolidBrick()
     _assign_dimension(brick, "XMax", component.size.x, None)
     _assign_dimension(brick, "YMax", component.size.y, None)
@@ -198,6 +352,8 @@ def _component_solid(td: Any, opentd: Any, component: ComponentSpec) -> Any:
     brick.StartSubmodel = opentd.SubmodelNameData(component.name)
     brick.StartId = 1
     brick.Layer = component.layer
+    brick.ThermoMaterial = thermo_material
+    _set_outside_optical(brick, optical)
     for name in ("BreakdownU", "BreakdownV", "BreakdownW"):
         breakdown = getattr(brick, name)
         breakdown.Num = 1
@@ -215,20 +371,34 @@ def _contactor(
     value: float,
     expression: str,
     layer: str,
+    cond_submodel: str,
     absolute: bool = False,
+    use_face: bool = False,
+    tol_m: float = 0.001,
+    divisions: int = 10,
+    from_marker: int = 1,
+    ray_trace: bool = False,
 ) -> None:
+    _submodel(td, cond_submodel)
     source = opentd.Connection(from_items[0])
+    source.Marker = int(from_marker)
     if len(to_items) == 1:
         item = td.CreateContactor(source, opentd.Connection(to_items[0]))
     else:
         item = td.CreateContactor(source, _connections(opentd, to_items))
+    _set_from_marker(item, from_marker)
     item.Layer = layer
+    item.CondSubmodel = opentd.SubmodelNameData(cond_submodel)
+    item.UseFace = 1 if use_face else 0
+    item.UsePointOrRayTraceAlgorithm = 1 if ray_trace else 0
+    item.AddToEdgeConductance = 0
+    item.ContactDivisions = int(divisions)
     _set_enum(
         item,
         "InputValueType",
         "ABSOLUTE_ADJUST_FOR_UNCONNECTED" if absolute else "PER_AREA_OR_LENGTH",
     )
-    _assign_dimension(item, "Tol", 0.001, None)
+    _assign_dimension(item, "Tol", tol_m, None)
     _assign_dimension(item, "ContactCond", value, expression)
     _commit(item)
 
@@ -255,6 +425,17 @@ def _layer(td: Any, layer: Any) -> None:
     item.Frozen = layer.frozen
     item.Off = layer.off
     _commit(item)
+
+
+def _ensure_analysis_group(td: Any, name: str) -> None:
+    td.RadiationAnalysisGroupManager.CreateOrUpdate(name, "")
+
+
+def _add_analysis_group(opentd: Any, entity: Any, group: str, sides: str) -> None:
+    from System import Enum
+
+    active = Enum.Parse(opentd.RadCAD.RcEntityData.Active, sides)
+    entity.AnalysisGroups.Add(opentd.RadCAD.AnalysisGroupSurfaceInfo(group, active))
 
 
 def _place(
@@ -287,6 +468,12 @@ def _cross(
         a[2] * b[0] - a[0] * b[2],
         a[0] * b[1] - a[1] * b[0],
     )
+
+
+def _set_from_marker(item: Any, marker: int) -> None:
+    found = item.From
+    found[0].Marker = int(marker)
+    item.From = found
 
 
 def _connections(opentd: Any, items: list[Any]) -> Any:

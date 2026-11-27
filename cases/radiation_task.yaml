@@ -1,0 +1,26 @@
+# Shared radiation tasks for every Case Set.
+# Read from research_thermal_model.dwg on 2026-11-24.
+# The heating-rate task orbit comes from case_matrix orbit_case.
+# Ray-array ids below are the TD RkAID / HrAID fields, not a separate ray count.
+
+case_group: transient
+steady_state: true
+transient: true
+calculate_radiation: true
+tasks:
+  - type: RADK
+    method: MC
+    analysis_group: BASE
+    use_case_orbit: false
+    radk_id: 1
+    heatrate_id: 1
+    cell_subdivisions: 7
+    use_oct_cells: true
+  - type: HEATRATE
+    method: MC
+    analysis_group: BASE
+    use_case_orbit: true
+    radk_id: 1
+    heatrate_id: 1
+    cell_subdivisions: 7
+    use_oct_cells: true

@@ -113,6 +113,21 @@ def test_reorder_puts_inputs_before_td_internals():
     assert set(DERIVED_COLS) & set(cols)
 
 
+def test_catalog_periapsis_argument_matches_the_hand_orbits():
+    import pandas as pd
+
+    from src.thermal_desktop.create_td_orbits import DEFAULT_ORBIT_CATALOG
+
+    catalog = pd.read_excel(DEFAULT_ORBIT_CATALOG, sheet_name="orbit_catalog")
+    peri = catalog.set_index("td_orbit_name")["periap_argument_deg"]
+    assert peri["LTAN06_800km_1213COLD_MY_SUN"] == 0
+    assert peri["LTAN06_800km_HOT_MY_SUN"] == 0
+    assert peri["LTAN18_693km_SENTINEL1_MY_SUN"] == 270
+    prime = catalog.set_index("td_orbit_name")["ra_prime_deg"]
+    assert abs(float(prime["LTAN06_800km_1213COLD_MY_SUN"]) - 81.487) < 1e-6
+    assert prime["LTAN18_693km_SENTINEL1_MY_SUN"] == 0
+
+
 def test_attitude_recipe_my_velocity_expects_mz():
     from src.thermal_desktop.create_td_orbits import attitude_recipe
 
@@ -160,3 +175,30 @@ def test_merge_fills_blank_constraint_face_from_td():
     }
     out = merge_into_catalog(catalog, dumps)
     assert out.at[0, "constraint_face"] == "MZ"
+
+
+def test_heating_environment_converts_catalog_flux():
+    import pandas as pd
+
+    from src.thermal_desktop.create_td_orbits import (
+        _SIGMA_W_M2_K4,
+        heating_environment_from_row,
+    )
+
+    row = pd.Series(
+        {
+            "solar_w_per_mm2": 0.001309,
+            "albedo": 0.2,
+            "ir_w_per_mm2": 0.000189,
+        }
+    )
+    heat = heating_environment_from_row(row)
+    assert heat["solar_w_m2"] == 1309.0
+    assert heat["albedo"] == 0.2
+    flux = _SIGMA_W_M2_K4 * heat["planet_ir_k"] ** 4
+    assert abs(flux - 189.0) < 1e-6
+
+    specified = row.copy()
+    specified["ir_planet_k"] = 250.0
+    heat = heating_environment_from_row(specified)
+    assert heat["planet_ir_k"] == 250.0

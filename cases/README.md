@@ -35,6 +35,14 @@ CSVが必要な場合は、確認用・共有用の派生物として必要な�
 
 衛星寸法やパネル素材のようにケース間で共有する構造モデル情報は、`case_matrix.xlsx` に直接展開せず、`inputs/spacecraft_models/` 以下のモデル定義に集約する。ケース表では `spacecraft_model` 列で参照する。
 
+TD ファイルの生成は、これらの正本を実行時に集める。
+
+- 形状、材料、`*_alpha` / `*_ips`、解析グループ `BASE`: `inputs/spacecraft_models/generated_bus.yaml`
+- 放射タスクの型: `radiation_task.yaml`。加熱率タスクの軌道名は `case_matrix` の `orbit_case`
+- 軌道そのもの: `orbit_catalog.xlsx`。`create_td_orbits` が TD の Orbit を作る
+- Case Set の行: `case_matrix.xlsx`
+- 節点対応の一覧は設定に書かない。生成した熱と構造は `node_map.csv` で結ぶ
+
 各パネル面の熱光学特性は、`case_matrix.xlsx` では `Opt_MX`、`Opt_MY`、`Opt_MZ`、`Opt_PX`、`Opt_PY`、`Opt_PZ` に特性名だけを書く。各特性名に対応する太陽吸収率、赤外放射率、a/e は `thermal_optical_properties.yaml` に集約する。`0p5` は感度解析用の仮想特性で、太陽吸収率と赤外放射率をどちらも0.5にしたものとする。
 
 軽量モデル用に抽出する代表温度点は、`temperature_probe_sets.yaml` にプローブセットとして定義する。デフォルトは `default_surface_9points` とし、各パネル面について中央、4頂点、4辺中点の計9点をFemap mapper座標で指定し、実際の温度は最も近いFemapノードから取得する。
@@ -114,6 +122,8 @@ case_group=sensitivity, use_for_model=exclude
 python -m src.thermal_desktop.create_td_orbits --names LTAN18_693km_SENTINEL1_MY_SUN --attach-only --dry-run
 python -m src.thermal_desktop.create_td_orbits --names LTAN18_693km_SENTINEL1_MY_SUN --attach-only
 ```
+
+`solar_w_per_mm2`、`albedo`、`ir_planet_k`、`ra_sun_deg` もその行から Orbit に書く。太陽定数は W/m² に直す。惑星赤外は `ir_planet_k`（K）を昼側温度に書く。昼側と夜側の切替はオフ。`ir_planet_k` が空のときだけ `ir_w_per_mm2` を放射率 1 の黒体温度に換算する。`ra_sun_deg` が空なら太陽赤経は 0。`periap_argument_deg` は近点引数で、空なら 0。`ra_prime_deg` は `RaPrime`。1213 の軌道は 81.487°。この 2 つが 270°と 0°のままだと、食が 90°遅れる。
 
 3. 開いている TD から姿勢を読み戻して Excel の灰色列を更新する:
 
