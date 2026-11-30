@@ -37,12 +37,13 @@ def _summary(spec: BusSpec, mesh: ModelMesh, bdf_path: Path) -> dict[str, object
         "n_thermal_nodes": len(mesh.thermal_nodes),
         "n_structural_nodes": len(mesh.structural_nodes),
         "n_quads": len(mesh.quads),
-        "n_rbe2": len(mesh.arms),
+        "n_rbe3": len(mesh.spiders),
+        "n_conm2": len(mesh.masses),
         "supports": [
             {"node": support.nid, "dof": list(support.dof), "xyz_m": list(support.xyz)}
             for support in mesh.supports
         ],
-        "los_panel_nodes": mesh.los_panel_nodes,
+        "los_nodes": mesh.los_nodes,
         "notes": [
             "Import the bdf into a new Femap model in this folder.",
             "Do not import it into research_model.modfem.",

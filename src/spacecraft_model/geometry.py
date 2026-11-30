@@ -1,8 +1,8 @@
-"""Panel mesh shared by the thermal faces and the structural shell.
+"""Thermal faces and the structural shell.
 
-Thermal faces keep their own edge nodes. The structural shell welds nodes
-that land on the same point, so the box is one shell. A coordinate map
-connects the two.
+Thermal divisions and structural divisions are separate. The shell welds
+nodes that land on the same point. Panel thermal nodes map to the nearest
+structural node on that face. LCT and STT use an RBE3 spider to a LOS node.
 """
 
 from __future__ import annotations
@@ -33,10 +33,21 @@ class Quad:
 
 
 @dataclass(frozen=True)
-class RigidArm:
+class Spider:
     eid: int
-    master: int
-    slave: int
+    name: str
+    reference: int
+    dependents: tuple[int, ...]
+    reference_dof: tuple[int, ...]
+    dependent_dof: tuple[int, ...]
+    weight: float
+
+
+@dataclass(frozen=True)
+class PointMass:
+    eid: int
+    nid: int
+    kg: float
 
 
 @dataclass(frozen=True)
@@ -51,24 +62,26 @@ class ModelMesh:
     thermal_nodes: tuple[ThermalNode, ...]
     structural_nodes: tuple[StructuralNode, ...]
     quads: tuple[Quad, ...]
-    arms: tuple[RigidArm, ...]
+    spiders: tuple[Spider, ...]
+    masses: tuple[PointMass, ...]
     supports: tuple[Support, ...]
-    los_panel_nodes: dict[str, int]
+    los_nodes: dict[str, int]
     node_map: tuple[dict[str, object], ...]
 
 
 def build_mesh(spec: BusSpec) -> ModelMesh:
-    if spec.divisions < 2:
+    if spec.divisions < 2 or spec.structural_divisions < 2:
         raise ValueError("divisions must be at least 2")
     panels = {panel.name: panel for panel in spec.panels}
     thermal: list[ThermalNode] = []
-    panel_points: dict[str, list[tuple[float, float, float]]] = {}
     for panel in spec.panels:
         points = _panel_points(panel, spec.divisions)
-        panel_points[panel.name] = points
         for index, xyz in enumerate(points, start=1):
             thermal.append(ThermalNode(panel.name, index, xyz, "panel"))
 
+    struct_points = {
+        panel.name: _panel_points(panel, spec.structural_divisions) for panel in spec.panels
+    }
     merged: dict[tuple[float, float, float], int] = {}
     structural: list[StructuralNode] = []
 
@@ -83,9 +96,9 @@ def build_mesh(spec: BusSpec) -> ModelMesh:
         return nid
 
     quads: list[Quad] = []
-    n = spec.divisions
+    n = spec.structural_divisions
     for panel in spec.panels:
-        points = panel_points[panel.name]
+        points = struct_points[panel.name]
         ids = [nid_for(xyz) for xyz in points]
         for iv in range(n - 1):
             for iu in range(n - 1):
@@ -96,34 +109,55 @@ def build_mesh(spec: BusSpec) -> ModelMesh:
                 quads.append(Quad(len(quads) + 1, (a, b, c, d)))
 
     panel_structural = {
-        name: [nid_for(xyz) for xyz in points] for name, points in panel_points.items()
+        name: [nid_for(xyz) for xyz in points] for name, points in struct_points.items()
     }
-    arms: list[RigidArm] = []
-    los: dict[str, int] = {}
-    next_eid = len(quads) + 1
     for component in spec.components:
         if component.panel not in panels:
             raise ValueError(f"{component.name} panel {component.panel} is not defined")
-        xyz = component.xyz.as_tuple()
-        thermal.append(ThermalNode(component.name, 1, xyz, "component"))
-        slave = nid_for(xyz)
-        master = _nearest(
-            panel_points[component.panel],
-            panel_structural[component.panel],
-            xyz,
+        thermal.append(ThermalNode(component.name, 1, component.xyz.as_tuple(), "component"))
+
+    spiders: list[Spider] = []
+    masses: list[PointMass] = []
+    los: dict[str, int] = {}
+    next_eid = len(quads) + 1
+    for rigid in spec.rigids:
+        if rigid.panel not in struct_points:
+            raise ValueError(f"{rigid.name} panel {rigid.panel} is not defined")
+        dependents: list[int] = []
+        for node in rigid.nodes:
+            chosen = _nearest(
+                struct_points[rigid.panel],
+                panel_structural[rigid.panel],
+                node.as_tuple(),
+            )
+            if chosen in dependents:
+                raise ValueError(f"{rigid.name} spider nodes landed on the same structural node")
+            dependents.append(chosen)
+        reference = nid_for(rigid.reference.as_tuple())
+        spiders.append(
+            Spider(
+                next_eid,
+                rigid.name,
+                reference,
+                tuple(dependents),
+                rigid.reference_dof,
+                rigid.dependent_dof,
+                rigid.weight,
+            )
         )
-        arms.append(RigidArm(next_eid, master, slave))
         next_eid += 1
-        if component.los:
-            los[component.name] = master
+        masses.append(PointMass(next_eid, reference, rigid.mass_kg))
+        next_eid += 1
+        los[rigid.name] = reference
+    component_panels = {component.name: component.panel for component in spec.components}
 
     supports: list[Support] = []
     used: set[int] = set()
     for constraint in spec.constraints:
-        if constraint.panel not in panel_points:
+        if constraint.panel not in struct_points:
             raise ValueError(f"constraint panel {constraint.panel} is not defined")
         chosen = _nearest_unused(
-            panel_points[constraint.panel],
+            struct_points[constraint.panel],
             panel_structural[constraint.panel],
             constraint.xyz.as_tuple(),
             used,
@@ -138,7 +172,9 @@ def build_mesh(spec: BusSpec) -> ModelMesh:
             "x_m": node.xyz[0],
             "y_m": node.xyz[1],
             "z_m": node.xyz[2],
-            "structural_id": nid_for(node.xyz),
+            "structural_id": _mapped_structural_id(
+                node, los, component_panels, struct_points, panel_structural
+            ),
             "role": node.role,
         }
         for node in thermal
@@ -147,11 +183,25 @@ def build_mesh(spec: BusSpec) -> ModelMesh:
         thermal_nodes=tuple(thermal),
         structural_nodes=tuple(structural),
         quads=tuple(quads),
-        arms=tuple(arms),
+        spiders=tuple(spiders),
+        masses=tuple(masses),
         supports=tuple(supports),
-        los_panel_nodes=los,
+        los_nodes=los,
         node_map=node_map,
     )
+
+
+def _mapped_structural_id(
+    node: ThermalNode,
+    los: dict[str, int],
+    component_panels: dict[str, str],
+    struct_points: dict[str, list[tuple[float, float, float]]],
+    panel_structural: dict[str, list[int]],
+) -> int:
+    if node.role == "component" and node.submodel in los:
+        return los[node.submodel]
+    panel = component_panels[node.submodel] if node.role == "component" else node.submodel
+    return _nearest(struct_points[panel], panel_structural[panel], node.xyz)
 
 
 def _panel_points(panel: PanelSpec, divisions: int) -> list[tuple[float, float, float]]:

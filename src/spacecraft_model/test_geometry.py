@@ -30,16 +30,51 @@ def test_box_nodes_match_the_extracted_corners():
         and abs(float(row["z_m"]) - 0.005) < 1e-9
     }
     assert len(corner_ids) == 1
-    assert len(mesh.quads) == 6 * 16
+    assert spec.structural_divisions == 58
+    edge = spec.structural_divisions - 2
+    assert len(mesh.structural_nodes) == 6 * edge * edge + 12 * edge + 8 + 2
+    assert len(mesh.quads) == 6 * (spec.structural_divisions - 1) ** 2
     assert len({support.nid for support in mesh.supports}) == 3
-    assert mesh.los_panel_nodes["STT"] != mesh.los_panel_nodes["LCT"]
+    assert [(spider.name, len(spider.dependents)) for spider in mesh.spiders] == [
+        ("LCT", 4),
+        ("STT", 4),
+    ]
+    assert [mass.kg for mass in mesh.masses] == [5.0, 2.0]
+    los = {node.nid: node.xyz for node in mesh.structural_nodes}
+    assert los[mesh.los_nodes["LCT"]] == pytest.approx((0.3, 0.3, 0.05))
+    assert los[mesh.los_nodes["STT"]] == pytest.approx((0.3, 0.3, 0.95))
+    for support, constraint in zip(mesh.supports, spec.constraints, strict=True):
+        assert support.xyz == pytest.approx(constraint.xyz.as_tuple(), abs=0.012)
+    leg_x = _distance(mesh.supports[0].xyz, mesh.supports[1].xyz)
+    leg_y = _distance(mesh.supports[0].xyz, mesh.supports[2].xyz)
+    assert leg_x == pytest.approx(0.02, abs=0.003)
+    assert leg_y == pytest.approx(0.02, abs=0.003)
 
     text = render_bdf(spec, mesh)
     assert "MAT1,1,7.0327+10,,0.33,2685.002,2.376-5,23.9" in text
     assert "PSHELL,1,1,0.01,1,,1" in text
     assert "CQUAD4,1,1," in text
+    assert "RBE3," in text
+    assert "CONM2," in text
+    assert "RBE2," not in text
     assert "SPC1,1,123," in text
     assert text.strip().endswith("ENDDATA")
+
+
+def _distance(a: tuple[float, float, float], b: tuple[float, float, float]) -> float:
+    return ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2) ** 0.5
+
+
+def test_hand_femap_model_is_recognized():
+    from src.spacecraft_model.femap.import_structural import is_hand_femap_model
+
+    assert is_hand_femap_model(
+        r"C:\Users\Hide\Femap\research_model\research_model.modfem"
+    )
+    assert not is_hand_femap_model(
+        r"C:\Users\Hide\Femap\research_model_generated\research_model_generated.modfem"
+    )
+    assert not is_hand_femap_model("")
 
 
 def test_contactors_match_the_hand_edge_and_face_split():

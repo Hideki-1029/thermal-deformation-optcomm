@@ -77,6 +77,20 @@ class EdgeContactorSpec:
 
 
 @dataclass(frozen=True)
+class RigidSpec:
+    """RBE3 spider from the hand model. The reference node is the LOS node."""
+
+    name: str
+    panel: str
+    reference: Vec3
+    reference_dof: tuple[int, ...]
+    dependent_dof: tuple[int, ...]
+    weight: float
+    mass_kg: float
+    nodes: tuple[Vec3, ...]
+
+
+@dataclass(frozen=True)
 class ConstraintSpec:
     panel: str
     xyz: Vec3
@@ -106,6 +120,7 @@ class BusSpec:
     thermal_dwg: Path
     structural_dir: Path
     divisions: int
+    structural_divisions: int
     node_positions: str
     thickness_m: float
     initial_temp_c: float
@@ -134,6 +149,7 @@ class BusSpec:
     panels: tuple[PanelSpec, ...]
     edge_contactors: tuple[EdgeContactorSpec, ...]
     components: tuple[ComponentSpec, ...]
+    rigids: tuple[RigidSpec, ...]
     constraints: tuple[ConstraintSpec, ...]
     symbols: tuple[SymbolSpec, ...]
 
@@ -178,6 +194,7 @@ def _parse(raw: dict[str, Any], source: Path) -> BusSpec:
         thermal_dwg=Path(outputs["thermal_dwg"]),
         structural_dir=Path(outputs["structural_dir"]),
         divisions=int(shell["divisions"]),
+        structural_divisions=int(shell.get("structural_divisions", shell["divisions"])),
         node_positions=str(shell["node_positions"]),
         thickness_m=float(shell["thickness_m"]),
         initial_temp_c=float(thermal["initial_temp_c"]),
@@ -208,6 +225,7 @@ def _parse(raw: dict[str, Any], source: Path) -> BusSpec:
         panels=tuple(_panel(entry) for entry in raw["panels"]),
         edge_contactors=tuple(_edge_contactor(entry) for entry in raw["edge_contactors"]),
         components=tuple(_component(entry) for entry in raw["components"]),
+        rigids=tuple(_rigid(entry) for entry in raw.get("rigids", ())),
         constraints=tuple(_constraint(entry) for entry in raw["constraints"]),
         symbols=tuple(
             SymbolSpec(str(entry["name"]), str(entry["value"]), str(entry["group"]))
@@ -289,11 +307,37 @@ def _component(entry: dict[str, Any]) -> ComponentSpec:
     )
 
 
+def _rigid(entry: dict[str, Any]) -> RigidSpec:
+    reference_dof = _dof(entry["reference_dof"], "rigid reference")
+    dependent_dof = _dof(entry["dependent_dof"], "rigid dependent")
+    nodes = tuple(_vec(item) for item in entry["nodes_m"])
+    if len(nodes) < 2:
+        raise ValueError(f"{entry['name']} spider needs at least two panel nodes")
+    return RigidSpec(
+        name=str(entry["name"]),
+        panel=str(entry["panel"]),
+        reference=_vec(entry["reference_m"]),
+        reference_dof=reference_dof,
+        dependent_dof=dependent_dof,
+        weight=float(entry["weight"]),
+        mass_kg=float(entry["mass_kg"]),
+        nodes=nodes,
+    )
+
+
 def _constraint(entry: dict[str, Any]) -> ConstraintSpec:
-    dof = tuple(int(item) for item in entry["dof"])
+    return ConstraintSpec(
+        panel=str(entry["panel"]),
+        xyz=_vec(entry["xyz_m"]),
+        dof=_dof(entry["dof"], "constraint"),
+    )
+
+
+def _dof(values: list[int], label: str) -> tuple[int, ...]:
+    dof = tuple(int(item) for item in values)
     if not dof or any(item < 1 or item > 6 for item in dof):
-        raise ValueError(f"constraint dof must be Nastran components 1..6: {entry}")
-    return ConstraintSpec(panel=str(entry["panel"]), xyz=_vec(entry["xyz_m"]), dof=dof)
+        raise ValueError(f"{label} dof must be Nastran components 1..6: {values}")
+    return dof
 
 
 def _edge_contactor(entry: dict[str, Any]) -> EdgeContactorSpec:

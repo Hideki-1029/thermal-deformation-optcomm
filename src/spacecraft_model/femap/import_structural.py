@@ -1,0 +1,275 @@
+"""Import the generated Nastran shell into a new Femap model.
+
+The hand-built ``research_model.modfem`` stays open and is not saved.
+A separate Femap session receives the deck.
+
+    python -m src.spacecraft_model import-structural
+"""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+from src.femap_deformation.femap_com import (
+    FAP_NX_NASTRAN,
+    FAT_STATIC,
+    FE_OK,
+    FT_NODE,
+    FemapComError,
+    require_ok,
+)
+
+from ..geometry import build_mesh
+from ..spec import BusSpec, load_spec
+from .build_structural import build_structural
+
+# Names taken from the hand model extract. The plate there is split into
+# PY+MX+PZ+MZ, MY, and PX, all 10 mm A5052. This deck uses one property.
+HAND_MATERIAL_TITLE = "Aluminum 5052 Annealed Wrought"
+HAND_PROPERTY_TITLE = "A5052_10mm"
+HAND_CONSTRAINT_TITLE = "3-2-1-fix-mini-close-STT"
+GENERATED_MODFEM_NAME = "research_model_generated.modfem"
+FT_ELEM = 8
+_HAND_MODFEM = "research_model.modfem"
+_HAND_DIR = "\\research_model\\"
+
+
+def generated_modfem(spec: BusSpec) -> Path:
+    return spec.structural_dir / GENERATED_MODFEM_NAME
+
+
+def is_hand_femap_model(model_name: str) -> bool:
+    """True for the hand-built modfem, including when Femap shows only the file name."""
+    text = str(model_name or "").replace("/", "\\").casefold()
+    if "research_model_generated" in text:
+        return False
+    if text.endswith(_HAND_DIR.casefold() + _HAND_MODFEM):
+        return True
+    return bool(text) and text.endswith(_HAND_MODFEM) and _HAND_DIR.casefold() not in text and "generated" not in text
+
+
+def import_structural(spec: BusSpec) -> dict[str, object]:
+    summary = build_structural(spec)
+    mesh = build_mesh(spec)
+    destination = generated_modfem(spec).resolve()
+    _refuse_destination(destination)
+    app = _open_session(destination)
+    model_name = str(getattr(app, "ModelName", "") or "")
+    if is_hand_femap_model(model_name):
+        raise FemapComError(
+            f"Refusing to import into the hand-built Femap model: {model_name}"
+        )
+    if _entity_count(app, FT_NODE) != 0:
+        raise FemapComError(
+            f"The new Femap session already has nodes ({model_name or 'untitled'}). "
+            "Import was not started."
+        )
+
+    spec.structural_dir.mkdir(parents=True, exist_ok=True)
+    _skip_dialogs(app)
+    app.feFileCurrentDirectory(str(spec.structural_dir))
+    require_ok(
+        app.feFileReadNastran(FAP_NX_NASTRAN, str(spec.structural_bdf)),
+        f"feFileReadNastran({spec.structural_bdf})",
+    )
+    _require_mesh(app, mesh)
+    _align_with_hand_model(app, spec)
+    summary["readback"] = _readback(app)
+    destination = _save_as(app, destination, spec.structural_divisions)
+    saved = str(getattr(app, "ModelName", "") or "")
+    if is_hand_femap_model(saved) or destination.name.casefold() not in saved.casefold():
+        raise FemapComError(f"Femap did not save the generated model: {saved}")
+    summary["modfem"] = str(destination)
+    summary["femap_model"] = saved
+    summary["notes"] = [
+        "Imported into a new Femap session. research_model.modfem was not saved.",
+        "Temperatures use node_map.csv. DataMapper is not written.",
+    ]
+    return summary
+
+
+def _refuse_destination(path: Path) -> None:
+    if is_hand_femap_model(str(path)):
+        raise FemapComError(f"Refusing to save over the hand-built model: {path}")
+
+
+def _open_session(destination: Path):
+    """Use the Femap that already has the generated file, otherwise start another.
+
+    Saving fails when a second session tries to overwrite a modfem that is open.
+    The hand-built model is never the session that receives the deck.
+    """
+    try:
+        from win32com.client import DispatchEx, GetActiveObject
+    except ImportError as exc:
+        raise FemapComError(
+            "pywin32 is required for Femap automation. Install with: pip install pywin32"
+        ) from exc
+    try:
+        active = GetActiveObject("femap.model")
+    except Exception:
+        active = None
+    if active is not None:
+        name = str(getattr(active, "ModelName", "") or "")
+        if is_hand_femap_model(name):
+            active = None
+        elif "research_model_generated" in name.casefold():
+            _skip_dialogs(active)
+            _file_new(active)
+            return active
+        elif _entity_count(active, FT_NODE) == 0:
+            return active
+    return DispatchEx("femap.model")
+
+
+def _file_new(app) -> None:
+    import pythoncom
+
+    ole = app._oleobj_
+    dispid = ole.GetIDsOfNames("feFileNew")
+    rc = ole.Invoke(dispid, 0, pythoncom.DISPATCH_METHOD, True)
+    require_ok(rc, "feFileNew")
+
+
+def _skip_dialogs(app) -> None:
+    app.DialogAutoSkip = 1
+    app.DialogAutoSkipMsg = 1
+
+
+def _entity_count(app, entity_type: int) -> int:
+    entity_set = app.feSet
+    require_ok(entity_set.AddAll(entity_type), f"AddAll({entity_type})")
+    count = entity_set.Count
+    if callable(count):
+        count = count()
+    return int(count)
+
+
+def _require_mesh(app, mesh) -> None:
+    n_nodes = _entity_count(app, FT_NODE)
+    n_elems = _entity_count(app, FT_ELEM)
+    expected_elems = len(mesh.quads) + len(mesh.spiders) + len(mesh.masses)
+    if n_nodes != len(mesh.structural_nodes) or n_elems != expected_elems:
+        raise FemapComError(
+            "Imported counts do not match the deck: "
+            f"nodes {n_nodes} (expected {len(mesh.structural_nodes)}), "
+            f"elements {n_elems} (expected {expected_elems})"
+        )
+
+
+def _align_with_hand_model(app, spec: BusSpec) -> None:
+    _rename_first(app, "feMatl", HAND_MATERIAL_TITLE)
+    _set_material_numbers(app, spec)
+    _rename_first(app, "feProp", HAND_PROPERTY_TITLE)
+    _rename_constraint_set(app)
+    _ensure_static_analysis(app)
+
+
+def _ensure_static_analysis(app) -> None:
+    """Keep the static Nastran set the deck already requests.
+
+    SPC = 1 in the deck is the constraint set. This Femap build does not
+    expose AnalysisMgr.SetBCSet on a newly imported model.
+    """
+    analysis = app.feAnalysisMgr
+    if analysis.Exist(1) != FE_OK:
+        analysis.InitAnalysisMgr(FAP_NX_NASTRAN, FAT_STATIC, True)
+    else:
+        require_ok(analysis.Get(1), "AnalysisMgr.Get(1)")
+    analysis.title = "thermal_def"
+    require_ok(analysis.Put(1), "AnalysisMgr.Put(1)")
+
+
+def _rename_first(app, object_name: str, title: str) -> None:
+    obj = getattr(app, object_name)
+    require_ok(obj.Get(1), f"{object_name}.Get(1)")
+    obj.title = title
+    require_ok(obj.Put(1), f"{object_name}.Put(1)")
+
+
+def _set_material_numbers(app, spec: BusSpec) -> None:
+    mat = app.feMatl
+    require_ok(mat.Get(1), "feMatl.Get(1)")
+    mat.Ex = float(spec.elastic_modulus_pa)
+    mat.Ey = float(spec.elastic_modulus_pa)
+    mat.Ez = float(spec.elastic_modulus_pa)
+    if hasattr(mat, "Nu"):
+        mat.Nu = float(spec.poisson_ratio)
+    mat.Density = float(spec.structural_density_kg_per_m3)
+    mat.RefTemp = float(spec.reference_temperature_c)
+    expansion = float(spec.thermal_expansion_1_per_c)
+    # Isotropic CTE sits in mval 36 and 39 on the hand material.
+    mat.mval(36, expansion)
+    mat.mval(39, expansion)
+    require_ok(mat.Put(1), "feMatl.Put(1)")
+    require_ok(mat.Get(1), "feMatl.Get(1) readback")
+    if abs(float(mat.Ex) - spec.elastic_modulus_pa) / spec.elastic_modulus_pa > 1e-6:
+        raise FemapComError(f"Material Ex readback is {mat.Ex}")
+    if abs(float(mat.RefTemp) - spec.reference_temperature_c) > 1e-4:
+        raise FemapComError(f"Material RefTemp readback is {mat.RefTemp}")
+    if abs(float(mat.mval(36)) - expansion) / expansion > 1e-6:
+        raise FemapComError(f"Material expansion readback is {mat.mval(36)}")
+
+
+def _rename_constraint_set(app) -> None:
+    bc_set = app.feBCSet
+    require_ok(bc_set.Get(1), "feBCSet.Get(1)")
+    bc_set.title = HAND_CONSTRAINT_TITLE
+    require_ok(bc_set.Put(1), "feBCSet.Put(1)")
+
+
+def _readback(app) -> dict[str, object]:
+    mat = app.feMatl
+    prop = app.feProp
+    bc_set = app.feBCSet
+    require_ok(mat.Get(1), "feMatl.Get(1) readback")
+    require_ok(prop.Get(1), "feProp.Get(1) readback")
+    require_ok(bc_set.Get(1), "feBCSet.Get(1) readback")
+    thickness = prop.pval(0) if callable(getattr(prop, "pval", None)) else None
+    return {
+        "material": str(mat.title),
+        "Ex": float(mat.Ex),
+        "RefTemp": float(mat.RefTemp),
+        "alpha": float(mat.mval(36)),
+        "property": str(prop.title),
+        "thickness_m": None if thickness is None else float(thickness),
+        "constraint": str(bc_set.title),
+        "nodes": _entity_count(app, FT_NODE),
+        "elements": _entity_count(app, FT_ELEM),
+    }
+
+
+def _save_as(app, path: Path, divisions: int) -> Path:
+    # useDlg, fName. useDlg is a Boolean; an integer is a type mismatch.
+    # Femap keeps an open modfem locked, so a failed overwrite tries a new name.
+    candidates = (
+        path,
+        path.with_name(f"{path.stem}_div{divisions}.modfem"),
+        path.with_name(f"{path.stem}_rbe3.modfem"),
+    )
+    errors: list[str] = []
+    for candidate in candidates:
+        rc = int(app.feFileSaveAs(False, str(candidate)))
+        if rc == FE_OK:
+            return candidate
+        errors.append(f"{candidate.name}={rc}")
+    raise FemapComError("feFileSaveAs failed: " + ", ".join(errors))
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--spec", type=Path, default=None)
+    args = parser.parse_args(argv)
+    summary = import_structural(load_spec(args.spec))
+    print(
+        f"Femap model ({summary['n_structural_nodes']} nodes, "
+        f"{summary['n_quads']} quads) -> {summary['modfem']}",
+        flush=True,
+    )
+    print(summary["readback"], flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -15,6 +15,9 @@ shell:
   divisions: 5
   # TD rectangle NodePositions. EDGE puts the 5 nodes on 0, 0.25, 0.5, 0.75, 1.
   node_positions: EDGE
+  # Structural nodes along each edge. Thermal divisions stay at 5.
+  # 58 gives 19496 shell nodes plus 2 LOS nodes. Student Femap cap is 32000.
+  structural_divisions: 58
 
 thermal:
   initial_temp_c: 20.0
@@ -257,17 +260,45 @@ components:
     thermo_material: CHIEF_FF_THRUSTER
     optical: CHIEF_BlackPaint
 
-# Coarse 5x5 grid cannot sit on the hand model's 20 mm triangle.
-# These three PZ nodes are the ones around the STT center.
+# Hand model RBE3. Reference node is the LOS node. Panel nodes are the
+# four attachment nodes from research_model-0000.dat. Weight 1, panel DOF 123.
+# Point masses are the CONM2 written with those Femap elements.
+rigids:
+  - name: LCT
+    panel: PANEL_MZ
+    reference_m: [0.3, 0.3, 0.05]
+    reference_dof: [1, 2, 3, 4, 5, 6]
+    dependent_dof: [1, 2, 3]
+    weight: 1.0
+    mass_kg: 5.0
+    nodes_m:
+      - [0.335, 0.26, 0.005]
+      - [0.245, 0.26, 0.005]
+      - [0.335, 0.35, 0.005]
+      - [0.245, 0.35, 0.005]
+  - name: STT
+    panel: PANEL_PZ
+    reference_m: [0.3, 0.3, 0.95]
+    reference_dof: [1, 2, 3, 4, 5, 6]
+    dependent_dof: [1, 2, 3]
+    weight: 1.0
+    mass_kg: 2.0
+    nodes_m:
+      - [0.275, 0.29, 0.995]
+      - [0.315, 0.29, 0.995]
+      - [0.315, 0.32, 0.995]
+      - [0.275, 0.32, 0.995]
+
+# Hand set 3-2-1-fix-mini-close-STT. 20 mm triangle on PZ, off the STT center.
 constraints:
   - panel: PANEL_PZ
-    xyz_m: [0.3, 0.3, 0.995]
+    xyz_m: [0.245, 0.26, 0.995]
     dof: [1, 2, 3]
   - panel: PANEL_PZ
-    xyz_m: [0.3, 0.15, 0.995]
+    xyz_m: [0.265, 0.26, 0.995]
     dof: [2, 3]
   - panel: PANEL_PZ
-    xyz_m: [0.1525, 0.3, 0.995]
+    xyz_m: [0.245, 0.28, 0.995]
     dof: [3]
 
 symbols:

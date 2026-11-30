@@ -10,7 +10,11 @@ def render_bdf(spec: BusSpec, mesh: ModelMesh) -> str:
     lines = [
         f"$ {spec.name}",
         f"$ spec: {spec.source}",
-        "$ Shell nodes are the welded thermal-face nodes. Component nodes are RBE2 slaves.",
+        "$ Structural divisions are shell.structural_divisions. Thermal divisions stay coarser.",
+        "$ Material numbers match the hand Femap material Aluminum 5052 Annealed Wrought.",
+        "$ One 10 mm shell. The hand model splits that plate into three properties.",
+        "$ Constraint set is the hand set 3-2-1-fix-mini-close-STT.",
+        "$ LCT and STT are the hand RBE3 spiders plus the hand point masses.",
         "ID GENERATED,BUS",
         "SOL 101",
         "CEND",
@@ -24,15 +28,20 @@ def render_bdf(spec: BusSpec, mesh: ModelMesh) -> str:
         f"CQUAD4,{quad.eid},1,{quad.nodes[0]},{quad.nodes[1]},{quad.nodes[2]},{quad.nodes[3]}"
         for quad in mesh.quads
     )
-    lines.extend(
-        f"RBE2,{arm.eid},{arm.master},123456,{arm.slave}"
-        for arm in mesh.arms
-    )
+    for spider in mesh.spiders:
+        ref = "".join(str(item) for item in spider.reference_dof)
+        dep = "".join(str(item) for item in spider.dependent_dof)
+        nodes = ",".join(str(nid) for nid in spider.dependents)
+        lines.append(
+            f"RBE3,{spider.eid},,{spider.reference},{ref},{_field(spider.weight)},{dep},{nodes}"
+        )
+    for mass in mesh.masses:
+        lines.append(f"CONM2,{mass.eid},{mass.nid},0,{_field(mass.kg)}")
     for support in mesh.supports:
         dofs = "".join(str(item) for item in support.dof)
         lines.append(f"SPC1,1,{dofs},{support.nid}")
-    for name, nid in mesh.los_panel_nodes.items():
-        lines.append(f"$ LOS {name} panel node {nid}")
+    for name, nid in mesh.los_nodes.items():
+        lines.append(f"$ LOS {name} node {nid}")
     lines.append("ENDDATA")
     lines.append("")
     return "\n".join(lines)
