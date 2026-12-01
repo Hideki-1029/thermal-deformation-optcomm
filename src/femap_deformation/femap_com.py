@@ -71,18 +71,28 @@ def require_ok(rc, action: str) -> None:
         raise FemapComError(f"{action} failed with Femap return code {rc}")
 
 
+def _noarg(obj, name: str):
+    """Call a no-argument Femap method.
+
+    Dynamic dispatch invokes the method on attribute access and returns the
+    integer result. Early binding returns a callable.
+    """
+    value = getattr(obj, name)
+    return value() if callable(value) else value
+
+
 def entity_count(app, entity_type: int) -> int:
     entity_set = app.feSet
     require_ok(entity_set.AddAll(entity_type), f"AddAll({entity_type})")
-    return int(entity_set.Count())
+    return int(_noarg(entity_set, "Count"))
 
 
 def _collect_ids(app, entity_type: int) -> list[int]:
     entity_set = app.feSet
     require_ok(entity_set.AddAll(entity_type), f"AddAll({entity_type})")
     ids: list[int] = []
-    entity_set.Reset()
-    while entity_set.Next():
+    _noarg(entity_set, "Reset")
+    while _noarg(entity_set, "Next"):
         ids.append(int(entity_set.CurrentID))
     return ids
 

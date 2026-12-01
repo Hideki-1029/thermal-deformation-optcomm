@@ -563,12 +563,14 @@ def run_pipeline(args: argparse.Namespace) -> int:
             _log(f"       map → staging → {mapper_output_dat(femap_root, case.name)}")
         return 0
 
-    mapper = get_data_mapper(td, args.mapper_handle)
-    mapper_handle = str(getattr(mapper, "Handle", "") or args.mapper_handle or "")
-    _log(
-        f"  using DataMapper handle={mapper_handle or '?'} "
-        f"Enabled={getattr(mapper, 'Enabled', '?')}"
-    )
+    mapper_handle = args.mapper_handle or ""
+    if not args.skip_map:
+        mapper = get_data_mapper(td, args.mapper_handle)
+        mapper_handle = str(getattr(mapper, "Handle", "") or args.mapper_handle or "")
+        _log(
+            f"  using DataMapper handle={mapper_handle or '?'} "
+            f"Enabled={getattr(mapper, 'Enabled', '?')}"
+        )
 
     failures: list[str] = []
     case_pause_s = float(args.case_pause)

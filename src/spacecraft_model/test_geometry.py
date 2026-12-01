@@ -54,11 +54,35 @@ def test_box_nodes_match_the_extracted_corners():
     assert "MAT1,1,7.0327+10,,0.33,2685.002,2.376-5,23.9" in text
     assert "PSHELL,1,1,0.01,1,,1" in text
     assert "CQUAD4,1,1," in text
-    assert "RBE3," in text
+    assert "RBE3," not in text
+    assert "      1.     123" in text
+    assert _rbe3_nodes(text) == [list(spider.dependents) for spider in mesh.spiders]
     assert "CONM2," in text
     assert "RBE2," not in text
     assert "SPC1,1,123," in text
     assert text.strip().endswith("ENDDATA")
+
+
+def _rbe3_nodes(text: str) -> list[list[int]]:
+    cards: list[list[str]] = []
+    current: list[str] | None = None
+    for line in text.splitlines():
+        if line.startswith("RBE3"):
+            current = [line]
+            cards.append(current)
+        elif current is not None and line.startswith("+"):
+            current.append(line)
+        else:
+            current = None
+    found: list[list[int]] = []
+    for card in cards:
+        fields: list[str] = []
+        for index, line in enumerate(card):
+            body = line[:72].ljust(72)
+            row = [body[start : start + 8].strip() for start in range(0, 72, 8)]
+            fields.extend(row[1:] if index else row)
+        found.append([int(item) for item in fields[7:] if item])
+    return found
 
 
 def _distance(a: tuple[float, float, float], b: tuple[float, float, float]) -> float:

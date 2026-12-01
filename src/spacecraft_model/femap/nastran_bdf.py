@@ -15,6 +15,7 @@ def render_bdf(spec: BusSpec, mesh: ModelMesh) -> str:
         "$ One 10 mm shell. The hand model splits that plate into three properties.",
         "$ Constraint set is the hand set 3-2-1-fix-mini-close-STT.",
         "$ LCT and STT are the hand RBE3 spiders plus the hand point masses.",
+        "$ RBE3 is fixed-field, with a real weight. Free-field 1 and 123 were read as node ids.",
         "ID GENERATED,BUS",
         "SOL 101",
         "CEND",
@@ -59,6 +60,59 @@ def _mat1(spec: BusSpec) -> str:
 def _pshell(spec: BusSpec) -> str:
     thickness = _field(spec.thickness_m)
     return f"PSHELL,1,1,{thickness},1,,1"
+
+
+def _rbe3(spider) -> list[str]:
+    """Fixed 8-character fields, in the layout Femap writes for the hand model.
+
+    A free-field card put the weight ``1`` and the component code ``123`` into
+    the dependent node list. The weight stays a real, ``1.``, in its own field.
+    """
+    ref = "".join(str(item) for item in spider.reference_dof)
+    dep = "".join(str(item) for item in spider.dependent_dof)
+    fields = [
+        "RBE3",
+        str(spider.eid),
+        "",
+        str(spider.reference),
+        ref,
+        _fixed_real(spider.weight),
+        dep,
+        *(str(nid) for nid in spider.dependents),
+    ]
+    return _fixed_cards(fields)
+
+
+def _fixed_cards(fields: list[str]) -> list[str]:
+    lines: list[str] = []
+    pending = list(fields)
+    while pending:
+        row, pending = pending[:9], pending[9:]
+        body = "".join(
+            _fixed_field(item, left=(index == 0))
+            for index, item in enumerate(row)
+        )
+        if pending:
+            lines.append(body + "+" + (" " * 7))
+            pending.insert(0, "+")
+        else:
+            lines.append(body.rstrip())
+    return lines
+
+
+def _fixed_field(value: str, *, left: bool = False) -> str:
+    if len(value) > 8:
+        raise ValueError(f"Nastran field longer than 8 characters: {value}")
+    return f"{value:<8}" if left else f"{value:>8}"
+
+
+def _fixed_real(value: float) -> str:
+    if float(value) == 1.0:
+        return "1."
+    text = _field(value)
+    if len(text) > 8:
+        raise ValueError(f"Nastran real longer than 8 characters: {text}")
+    return text
 
 
 def _grid(nid: int, xyz: tuple[float, float, float]) -> str:

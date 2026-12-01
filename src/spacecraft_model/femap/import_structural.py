@@ -54,7 +54,7 @@ def import_structural(spec: BusSpec) -> dict[str, object]:
     mesh = build_mesh(spec)
     destination = generated_modfem(spec).resolve()
     _refuse_destination(destination)
-    app = _open_session(destination)
+    app, previous = _open_session(destination)
     model_name = str(getattr(app, "ModelName", "") or "")
     if is_hand_femap_model(model_name):
         raise FemapComError(
@@ -74,9 +74,14 @@ def import_structural(spec: BusSpec) -> dict[str, object]:
         f"feFileReadNastran({spec.structural_bdf})",
     )
     _require_mesh(app, mesh)
+    summary["rbe3"] = _require_rbe3(app, mesh)
     _align_with_hand_model(app, spec)
     summary["readback"] = _readback(app)
-    destination = _save_as(app, destination, spec.structural_divisions)
+    try:
+        app.feViewRegenerate(0)
+    except Exception:
+        pass
+    destination = _save_as(app, destination, spec.structural_divisions, previous)
     saved = str(getattr(app, "ModelName", "") or "")
     if is_hand_femap_model(saved) or destination.name.casefold() not in saved.casefold():
         raise FemapComError(f"Femap did not save the generated model: {saved}")
@@ -117,10 +122,10 @@ def _open_session(destination: Path):
         elif "research_model_generated" in name.casefold():
             _skip_dialogs(active)
             _file_new(active)
-            return active
+            return active, Path(name)
         elif _entity_count(active, FT_NODE) == 0:
-            return active
-    return DispatchEx("femap.model")
+            return active, None
+    return DispatchEx("femap.model"), None
 
 
 def _file_new(app) -> None:
@@ -144,6 +149,58 @@ def _entity_count(app, entity_type: int) -> int:
     if callable(count):
         count = count()
     return int(count)
+
+
+def _require_rbe3(app, mesh) -> list[dict[str, object]]:
+    """Fail the import when Femap reads the weight or the DOF code as a node."""
+    import pythoncom
+
+    elem = app.feElem
+    ole = elem._oleobj_
+    dispid = ole.GetIDsOfNames("GetNodeList")
+    ret_type = (pythoncom.VT_I4, 0)
+    arg_types = (
+        (pythoncom.VT_I4, 0),
+        (pythoncom.VT_BYREF | pythoncom.VT_I4, 0),
+        (pythoncom.VT_BYREF | pythoncom.VT_VARIANT, 0),
+        (pythoncom.VT_BYREF | pythoncom.VT_VARIANT, 0),
+        (pythoncom.VT_BYREF | pythoncom.VT_VARIANT, 0),
+        (pythoncom.VT_BYREF | pythoncom.VT_VARIANT, 0),
+    )
+    found: list[dict[str, object]] = []
+    for spider in mesh.spiders:
+        require_ok(elem.Get(spider.eid), f"feElem.Get({spider.eid})")
+        result = ole.InvokeTypes(
+            dispid, 0, pythoncom.DISPATCH_METHOD, ret_type, arg_types, 0
+        )
+        nodes = [int(item) for item in result[2]]
+        weights = [float(item) for item in result[4]]
+        dofs = [int(item) for item in result[5]]
+        expected_dof = []
+        for _nid in spider.dependents:
+            flags = [1 if item in spider.dependent_dof else 0 for item in range(1, 7)]
+            expected_dof.extend(flags)
+        if (
+            int(elem.Node(0)) != spider.reference
+            or nodes != list(spider.dependents)
+            or weights != [float(spider.weight)] * len(spider.dependents)
+            or dofs != expected_dof
+        ):
+            raise FemapComError(
+                f"{spider.name} RBE3 {spider.eid} imported as "
+                f"ref {int(elem.Node(0))} nodes {nodes} weights {weights} dofs {dofs}"
+            )
+        found.append(
+            {
+                "name": spider.name,
+                "element": spider.eid,
+                "reference": spider.reference,
+                "nodes": nodes,
+                "weights": weights,
+                "dofs": dofs,
+            }
+        )
+    return found
 
 
 def _require_mesh(app, mesh) -> None:
@@ -240,14 +297,27 @@ def _readback(app) -> dict[str, object]:
     }
 
 
-def _save_as(app, path: Path, divisions: int) -> Path:
+def _save_as(app, path: Path, divisions: int, prefer: Path | None = None) -> Path:
     # useDlg, fName. useDlg is a Boolean; an integer is a type mismatch.
     # Femap keeps an open modfem locked, so a failed overwrite tries a new name.
-    candidates = (
+    # The file that was just closed is tried first. div58 is last so the older mesh stays.
+    raw = (
+        prefer,
         path,
-        path.with_name(f"{path.stem}_div{divisions}.modfem"),
         path.with_name(f"{path.stem}_rbe3.modfem"),
+        path.with_name(f"{path.stem}_rbe3b.modfem"),
+        path.with_name(f"{path.stem}_div{divisions}.modfem"),
     )
+    candidates: list[Path] = []
+    seen: set[str] = set()
+    for candidate in raw:
+        if candidate is None or is_hand_femap_model(str(candidate)):
+            continue
+        key = str(Path(candidate).resolve()).casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        candidates.append(Path(candidate))
     errors: list[str] = []
     for candidate in candidates:
         rc = int(app.feFileSaveAs(False, str(candidate)))
@@ -268,6 +338,7 @@ def main(argv: list[str] | None = None) -> int:
         flush=True,
     )
     print(summary["readback"], flush=True)
+    print(summary["rbe3"], flush=True)
     return 0
 
 

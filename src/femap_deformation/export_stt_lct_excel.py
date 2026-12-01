@@ -18,6 +18,7 @@ import pandas as pd
 from .femap_com import (
     FE_OK,
     FT_OUT_CASE,
+    _noarg,
     VEC_R1,
     VEC_R2,
     VEC_R3,
@@ -107,15 +108,33 @@ def _output_set_ids(app) -> list[int]:
     out_set = app.feSet
     require_ok(out_set.AddAll(FT_OUT_CASE), "AddAll(FT_OUT_CASE)")
     ids: list[int] = []
-    out_set.Reset()
-    while out_set.Next():
+    _noarg(out_set, "Reset")
+    while _noarg(out_set, "Next"):
         ids.append(int(out_set.CurrentID))
     return ids
 
 
 def _get_scalar_at_node(results, output_set_id: int, vector_id: int, node_id: int) -> float:
-    # Results.EntityValueV2(setID, vectorID, entityID) -> (rc, value)
-    rc, value = results.EntityValueV2(output_set_id, vector_id, node_id)
+    # EntityValueV2(setID, vectorID, entityID, value). The value is a ByRef
+    # double. Late binding does not treat it as optional.
+    import pythoncom
+
+    rc, value = results._oleobj_.InvokeTypes(
+        20401,
+        0,
+        pythoncom.DISPATCH_METHOD,
+        (pythoncom.VT_I4, 0),
+        (
+            (pythoncom.VT_I4, 0),
+            (pythoncom.VT_I4, 0),
+            (pythoncom.VT_I4, 0),
+            (pythoncom.VT_BYREF | pythoncom.VT_R8, 0),
+        ),
+        int(output_set_id),
+        int(vector_id),
+        int(node_id),
+        0.0,
+    )
     if rc != FE_OK:
         raise FemapComError(
             f"EntityValueV2(set={output_set_id}, vec={vector_id}, node={node_id}) "
