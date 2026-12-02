@@ -1,8 +1,8 @@
-"""Case Sets for a generated drawing, from the case matrix and radiation task file.
+"""Case Sets and their Orbit objects for a generated drawing.
 
-Orbit objects stay in ``cases/orbit_catalog.xlsx`` and are created by
-``create_td_orbits``. This module writes the Case Set records that point at
-those orbit names.
+Orbit definitions stay in ``cases/orbit_catalog.xlsx``. ``add_orbits`` writes
+one Thermal Desktop Orbit for every ``orbit_case`` used by the selected case
+rows, and ``add_case_sets`` writes the Case Sets that point at those names.
 """
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ from typing import Any
 import yaml
 
 from src.spacecraft_model.paths import REPO_ROOT
+from src.spacecraft_model.run_context import select_case_rows
 from src.spacecraft_model.spec import BusSpec
 from src.thermal_desktop.create_td_cases import (
     _matrix_optional_float,
@@ -78,6 +79,50 @@ def load_radiation_spec(path: Path | None = None) -> RadiationSpec:
     )
 
 
+def case_orbit_rows(
+    case_matrix: Path = DEFAULT_CASE_MATRIX,
+    orbit_catalog: Path = DEFAULT_ORBIT_CATALOG,
+    *,
+    model_id: str | None = None,
+) -> list[Any]:
+    """Catalog rows for the orbits named by the selected case-matrix rows."""
+    import pandas as pd
+
+    frame = pd.read_excel(case_matrix, sheet_name="case_matrix")
+    if model_id is not None:
+        frame = select_case_rows(frame, model_id)
+    names: list[str] = []
+    seen: set[str] = set()
+    if "orbit_case" in frame.columns:
+        for value in frame["orbit_case"]:
+            if pd.isna(value):
+                continue
+            name = str(value).strip()
+            if not name or name.casefold() == "nan" or name in seen:
+                continue
+            seen.add(name)
+            names.append(name)
+    catalog = pd.read_excel(orbit_catalog, sheet_name="orbit_catalog")
+    by_name = {
+        str(row["td_orbit_name"]).strip(): row
+        for _, row in catalog.iterrows()
+        if str(row.get("td_orbit_name", "")).strip()
+    }
+    missing = [name for name in names if name not in by_name]
+    if missing:
+        raise ValueError(f"case matrix orbits missing from orbit_catalog: {missing}")
+    return [by_name[name] for name in names]
+
+
+def add_orbits(td: Any, opentd: Any, rows: list[Any]) -> int:
+    """Create the Orbit objects a generated drawing's Case Sets refer to."""
+    from src.thermal_desktop.create_td_orbits import create_or_update_orbit
+
+    for row in rows:
+        create_or_update_orbit(td, opentd, row)
+    return len(rows)
+
+
 def add_case_sets(
     td: Any,
     opentd: Any,
@@ -87,10 +132,13 @@ def add_case_sets(
     case_matrix: Path = DEFAULT_CASE_MATRIX,
     orbit_catalog: Path = DEFAULT_ORBIT_CATALOG,
     optical_yaml: Path = DEFAULT_OPTICAL_YAML,
+    model_id: str | None = None,
 ) -> int:
     import pandas as pd
 
     frame = pd.read_excel(case_matrix, sheet_name="case_matrix")
+    if model_id is not None:
+        frame = select_case_rows(frame, model_id)
     optical = load_optical_catalog(optical_yaml)
     periods = load_orbit_period_map(orbit_catalog)
     written = 0

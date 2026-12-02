@@ -16,7 +16,9 @@ import pythoncom
 from src.femap_deformation.femap_com import FT_NODE, connect_femap, require_ok
 
 from ..paths import DEFAULT_EXTRACT_DIR
+from ..run_context import existing_modfem, run_manifest, write_manifest
 from ..serialize import write_csv, write_json
+from ..spec import load_spec
 
 
 # Femap zDataType values used by the API beside the ones in femap_com.
@@ -329,18 +331,41 @@ def _text(value: Any) -> str | None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output-dir", type=Path, default=DEFAULT_EXTRACT_DIR / "femap")
+    parser.add_argument("--spec", type=Path, default=None)
+    parser.add_argument("--model-id", default=None)
+    parser.add_argument("--output-dir", type=Path, default=None)
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    app, model_name = connect_femap(start_if_needed=False)
-    summary = extract_femap(app, args.output_dir)
+    spec = load_spec(args.spec) if args.spec or args.model_id else None
+    model_id = args.model_id or (spec.name if spec is not None else None)
+    output_dir = args.output_dir or (
+        DEFAULT_EXTRACT_DIR / model_id / "femap" if model_id else DEFAULT_EXTRACT_DIR / "femap"
+    )
+    if spec is not None:
+        from .import_structural import connect_named_modfem
+
+        app, model_name = connect_named_modfem(existing_modfem(spec.structural_dir))
+    else:
+        app, model_name = connect_femap(start_if_needed=False)
+    summary = extract_femap(app, output_dir)
+    if spec is not None:
+        write_manifest(
+            output_dir,
+            run_manifest(
+                model_id=model_id or spec.name,
+                spec_path=spec.source,
+                case_id=None,
+                inputs={"modfem": model_name, "spec": str(spec.source)},
+                outputs={"extract": str(output_dir)},
+            ),
+        )
     print(
         f"Femap extract ({model_name}): "
         f"nodes={summary['n_nodes']} elements={summary['n_elements']} "
-        f"constraints={summary['n_constraints']} -> {args.output_dir}",
+        f"constraints={summary['n_constraints']} -> {output_dir}",
         flush=True,
     )
     if summary["errors"]:

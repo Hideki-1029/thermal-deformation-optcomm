@@ -16,6 +16,8 @@ from typing import Any
 from src.thermal_desktop.opentd_runtime import load_opentd
 
 from ..paths import DEFAULT_TD_DWG
+from ..run_context import REGISTRY_DIR, plan_reference_write, run_manifest, write_manifest
+from .readback import check_thermal_contents, read_thermal_snapshot
 from ..spec import (
     BusSpec,
     ComponentSpec,
@@ -28,7 +30,24 @@ from ..spec import (
 )
 
 
-def build_thermal(spec: BusSpec) -> dict[str, object]:
+def build_thermal(
+    spec: BusSpec,
+    *,
+    output_mode: str = "reuse",
+    registry: Path | None = None,
+    model_id: str | None = None,
+) -> dict[str, object]:
+    decision = plan_reference_write(spec.thermal_dwg, output_mode, registry or REGISTRY_DIR)
+    if decision == "skip":
+        if not spec.thermal_dwg.is_file():
+            raise RuntimeError(f"reference thermal drawing is missing: {spec.thermal_dwg}")
+        return {
+            "reused": True,
+            "dwg": str(spec.thermal_dwg),
+            "model_id": model_id or spec.name,
+            "n_panels": len(spec.panels),
+            "n_components": len(spec.components),
+        }
     spec.thermal_dwg.parent.mkdir(parents=True, exist_ok=True)
     td, opentd = _connect_new(spec.thermal_dwg)
     created: dict[str, Any] = {}
@@ -66,10 +85,12 @@ def build_thermal(spec: BusSpec) -> dict[str, object]:
             print(f"  component {component.name}", flush=True)
             _submodel(td, component.name)
             created[component.name] = _component_solid(
+                td,
                 opentd,
                 component,
                 thermo_names[component.thermo_material],
                 optical_names[component.optical],
+                spec.initial_temp_c,
             )
         for edge in spec.edge_contactors:
             _contactor(
@@ -110,11 +131,25 @@ def build_thermal(spec: BusSpec) -> dict[str, object]:
                 ray_trace=component.ray_trace,
             )
             _heat_load(td, opentd, spec, component, created[component.name])
-        from .case_sets import add_case_sets, load_radiation_spec
+        from .case_sets import add_case_sets, add_orbits, case_orbit_rows, load_radiation_spec
 
+        orbit_rows = case_orbit_rows(model_id=spec.case_model)
+        n_orbits = add_orbits(td, opentd, orbit_rows)
         radiation = load_radiation_spec()
-        n_cases = add_case_sets(td, opentd, spec, radiation)
+        n_cases = add_case_sets(td, opentd, spec, radiation, model_id=spec.case_model)
+        _apply_node_initial_temps(td, spec.initial_temp_c)
+        _require_readback(td, spec)
         td.SaveAs(str(spec.thermal_dwg))
+        write_manifest(
+            spec.thermal_dwg.parent,
+            run_manifest(
+                model_id=model_id or spec.name,
+                spec_path=spec.source,
+                case_id=None,
+                inputs={"spec": str(spec.source)},
+                outputs={"thermal_dwg": str(spec.thermal_dwg)},
+            ),
+        )
     finally:
         disconnect = getattr(td, "Disconnect", None)
         if callable(disconnect):
@@ -123,11 +158,15 @@ def build_thermal(spec: BusSpec) -> dict[str, object]:
         "dwg": str(spec.thermal_dwg),
         "n_panels": len(spec.panels),
         "n_components": len(spec.components),
+        "reused": False,
+        "model_id": model_id or spec.name,
         "n_cases": n_cases,
+        "n_orbits": n_orbits,
         "notes": [
             "Panels are in analysis group BASE, both sides.",
             "Case Sets come from cases/case_matrix.xlsx and cases/radiation_task.yaml.",
-            "Orbit objects are still created by create_td_orbits. DataMapper is not written; the generated mesh uses node_map.csv.",
+            "Orbit objects for those Case Sets come from cases/orbit_catalog.xlsx.",
+            "DataMapper is not written; the generated mesh uses node_map.csv.",
         ],
     }
 
@@ -336,23 +375,33 @@ def _rectangle(
         setattr(rect, name, breakdown)
     _set_enum(rect, "NodePositions", spec.node_positions)
     rect.Layer = spec.shell_layer
+    _set_initial_temp(rect, spec.initial_temp_c)
     _add_analysis_group(opentd, rect, spec.analysis_group, spec.analysis_sides)
     _commit(rect)
     return rect
 
 
 def _component_solid(
-    opentd: Any, component: ComponentSpec, thermo_material: str, optical: str
+    td: Any,
+    opentd: Any,
+    component: ComponentSpec,
+    thermo_material: str,
+    optical: str,
+    initial_temp_c: float,
 ) -> Any:
     brick = td.CreateSolidBrick()
     _assign_dimension(brick, "XMax", component.size.x, None)
     _assign_dimension(brick, "YMax", component.size.y, None)
     _assign_dimension(brick, "ZMax", component.size.z, None)
+    # Every panel is axis-aligned, so the brick stays on the global axes.
+    # Its thickness is the size component along the panel normal, and the
+    # contactor marker is that global face.
     _place(opentd, brick, component.origin.as_tuple(), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0))
     brick.StartSubmodel = opentd.SubmodelNameData(component.name)
     brick.StartId = 1
     brick.Layer = component.layer
     brick.ThermoMaterial = thermo_material
+    _set_initial_temp(brick, initial_temp_c)
     _set_outside_optical(brick, optical)
     for name in ("BreakdownU", "BreakdownV", "BreakdownW"):
         breakdown = getattr(brick, name)
@@ -533,10 +582,65 @@ def _set_enum(owner: Any, prop: str, name: str) -> None:
     setattr(owner, prop, parsed)
 
 
+def _set_initial_temp(entity: Any, temp_c: float) -> None:
+    for name in ("InitialTemp", "TopInitialTemp", "BotInitialTemp"):
+        try:
+            current = getattr(entity, name)
+        except Exception:
+            continue
+        if current is None:
+            continue
+        _assign_dimension(entity, name, temp_c, None)
+
+
+def _apply_node_initial_temps(td: Any, temp_c: float) -> None:
+    getter = getattr(td, "GetNodes", None)
+    if not callable(getter):
+        return
+    try:
+        nodes = list(getter(False) or [])
+    except Exception:
+        return
+    for node in nodes:
+        _set_initial_temp(node, temp_c)
+        _commit(node)
+
+
+def _require_readback(td: Any, spec: BusSpec) -> None:
+    """Check the parts Thermal Desktop actually returned.
+
+    A new drawing may not list nodes until it is saved. Empty sections are
+    left for ``extract-td --spec``, which reads the saved drawing strictly.
+    """
+    snapshot = read_thermal_snapshot(td)
+    if not any(snapshot.values()):
+        print("  thermal readback: drawing has not listed entities yet", flush=True)
+        return
+    errors = check_thermal_contents(
+        spec,
+        snapshot,
+        require_nodes=bool(snapshot["diffusion_temps_c"]),
+    )
+    if not snapshot["solids"]:
+        errors = [item for item in errors if not item.startswith("missing solid")]
+    if not snapshot["heat_expressions"]:
+        errors = [item for item in errors if "heat symbol" not in item]
+    if not snapshot["contactor_submodels"]:
+        errors = [item for item in errors if "contactor" not in item]
+    if errors:
+        raise RuntimeError("thermal readback failed:\n" + "\n".join(errors))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--spec", type=Path, default=None)
+    parser.add_argument("--model-id", default=None)
+    parser.add_argument("--output-mode", choices=("reuse", "overwrite", "new"), default="reuse")
     args = parser.parse_args(argv)
-    summary = build_thermal(load_spec(args.spec))
+    summary = build_thermal(
+        load_spec(args.spec),
+        output_mode=args.output_mode,
+        model_id=args.model_id,
+    )
     print(f"Thermal DWG ({summary['n_panels']} panels) -> {summary['dwg']}")
     return 0

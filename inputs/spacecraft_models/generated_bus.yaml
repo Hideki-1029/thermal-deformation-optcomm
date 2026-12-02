@@ -2,6 +2,9 @@
 # Lengths are meters. The hand-built DWG and modfem are not outputs.
 
 name: generated_bus
+# Rows in cases/case_matrix.xlsx are labeled baseline_bus. This is the
+# case-table id, separate from a saved revision such as B0_hand_equivalent.
+case_model: baseline_bus
 
 outputs:
   thermal_dwg: C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_generated\research_thermal_model_generated.dwg
@@ -205,6 +208,7 @@ edge_contactors:
 components:
   - name: LCT
     panel: PANEL_MZ
+    mount_uv_m: [0.245, 0.35]
     xyz_m: [0.3, 0.3, 0.0451]
     origin_m: [0.25, 0.25, 0.0051]
     size_m: [0.1, 0.1, 0.08]
@@ -219,6 +223,7 @@ components:
     optical: CHIEF_BlackPaint
   - name: STT
     panel: PANEL_PZ
+    mount_uv_m: [0.27, 0.275]
     xyz_m: [0.3, 0.3, 0.9549]
     origin_m: [0.275, 0.275, 0.9149]
     size_m: [0.05, 0.05, 0.08]
@@ -233,6 +238,7 @@ components:
     optical: CHIEF_BlackPaint
   - name: PCDU
     panel: PANEL_MY
+    mount_uv_m: [0.5365, 0.3975]
     xyz_m: [0.3225, 0.0596, 0.6445]
     origin_m: [0.1975, 0.0001, 0.5415]
     size_m: [0.25, 0.119, 0.206]
@@ -247,6 +253,7 @@ components:
     optical: CHIEF_BlackPaint
   - name: PROP
     panel: PANEL_PY
+    mount_uv_m: [0.0475, 0.1475]
     xyz_m: [0.2525, 0.5499, 0.1525]
     origin_m: [0.1525, 0.4999, 0.0525]
     size_m: [0.2, 0.1, 0.2]

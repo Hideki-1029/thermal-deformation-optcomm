@@ -617,6 +617,8 @@ def build_parser() -> argparse.ArgumentParser:
             "fixed staging folder into each Femap case's mapper_from_TD."
         )
     )
+    p.add_argument("--spec", type=Path, default=None)
+    p.add_argument("--model-id", default=None)
     p.add_argument("--group", default="transient", help="Case Set group (default: transient)")
     p.add_argument("--cases", help="Case numbers, e.g. 7,8,9 or 10-15 or 7,10-12,15")
     p.add_argument("--dwg", type=Path, default=DEFAULT_DWG, help=f"TD DWG (default: {DEFAULT_DWG})")
@@ -692,6 +694,28 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("Cannot combine --map-only and --skip-map")
     if not args.list_cases and not args.cases:
         parser.error("--cases is required unless --list-cases")
+    if args.spec or args.model_id:
+        from src.spacecraft_model.run_context import case_result_dir, run_manifest, write_manifest
+        from src.spacecraft_model.spec import load_spec
+
+        spec = load_spec(args.spec)
+        model_id = args.model_id or spec.name
+        if args.dwg == DEFAULT_DWG:
+            args.dwg = spec.thermal_dwg
+        if args.femap_root == DEFAULT_FEMAP_MODEL_ROOT:
+            args.femap_root = spec.structural_dir
+        if args.staging_dir is None:
+            args.staging_dir = default_staging_dir(args.femap_root)
+        write_manifest(
+            case_result_dir(model_id, "_run"),
+            run_manifest(
+                model_id=model_id,
+                spec_path=spec.source,
+                case_id=args.cases,
+                inputs={"dwg": str(args.dwg), "spec": str(spec.source)},
+                outputs={"femap_root": str(args.femap_root), "staging": str(args.staging_dir)},
+            ),
+        )
 
     try:
         return run_pipeline(args)

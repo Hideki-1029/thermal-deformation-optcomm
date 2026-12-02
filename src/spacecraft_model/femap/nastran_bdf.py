@@ -5,8 +5,16 @@ from __future__ import annotations
 from ..geometry import ModelMesh
 from ..spec import BusSpec
 
+# Femap Student refuses a model at or above this node count.
+STUDENT_NODE_LIMIT = 32000
+
 
 def render_bdf(spec: BusSpec, mesh: ModelMesh) -> str:
+    if len(mesh.structural_nodes) >= STUDENT_NODE_LIMIT:
+        raise ValueError(
+            f"{len(mesh.structural_nodes)} structural nodes reaches the Femap student limit "
+            f"of {STUDENT_NODE_LIMIT}"
+        )
     lines = [
         f"$ {spec.name}",
         f"$ spec: {spec.source}",
@@ -30,12 +38,7 @@ def render_bdf(spec: BusSpec, mesh: ModelMesh) -> str:
         for quad in mesh.quads
     )
     for spider in mesh.spiders:
-        ref = "".join(str(item) for item in spider.reference_dof)
-        dep = "".join(str(item) for item in spider.dependent_dof)
-        nodes = ",".join(str(nid) for nid in spider.dependents)
-        lines.append(
-            f"RBE3,{spider.eid},,{spider.reference},{ref},{_field(spider.weight)},{dep},{nodes}"
-        )
+        lines.extend(_rbe3(spider))
     for mass in mesh.masses:
         lines.append(f"CONM2,{mass.eid},{mass.nid},0,{_field(mass.kg)}")
     for support in mesh.supports:

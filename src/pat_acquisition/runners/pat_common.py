@@ -395,6 +395,8 @@ def build_nonthermal_config(
 
 def add_common_pat_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG_PATH)
+    parser.add_argument("--spec", type=Path, default=None)
+    parser.add_argument("--model-id", default=None)
     parser.add_argument("--input-glob", default=None)
     parser.add_argument("--output-dir", type=Path, default=None)
     parser.add_argument("--los-prefix", default=None)
@@ -421,12 +423,19 @@ def add_common_pat_arguments(parser: argparse.ArgumentParser) -> None:
 
 
 def resolve_input_paths(yaml_config: dict[str, Any], args: argparse.Namespace) -> list[Path]:
-    input_glob = config_value(
-        yaml_config, "input", "input_glob", args.input_glob, DEFAULT_INPUT_GLOB
-    )
+    from src.spacecraft_model.run_context import assert_single_model
+
+    model_id = getattr(args, "model_id", None)
+    if model_id and getattr(args, "input_glob", None) is None:
+        input_glob = f"results/femap_deformation/{model_id}/*/los_angles.csv"
+    else:
+        input_glob = config_value(
+            yaml_config, "input", "input_glob", args.input_glob, DEFAULT_INPUT_GLOB
+        )
     input_paths = sorted(REPO_ROOT.glob(input_glob))
     if not input_paths:
         raise FileNotFoundError(f"No LOS CSV files matched: {input_glob}")
+    assert_single_model(input_paths, model_id)
     return input_paths
 
 

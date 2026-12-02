@@ -1,0 +1,18 @@
+{
+  "model_id": "B0_hand_equivalent",
+  "spec_path": "C:\\Users\\Hide\\repository\\thermal-deformation-optcomm\\inputs\\spacecraft_models\\generated_bus.yaml",
+  "spec_hash": "8e41b139cff268078fb7d36d13d4fb4aef14ff92f4a5a0de7616ee9c2d79e491",
+  "model_hash": "8e41b139cff268078fb7d36d13d4fb4aef14ff92f4a5a0de7616ee9c2d79e491",
+  "case_id": null,
+  "lifecycle": "reference",
+  "inputs": {
+    "spec": "C:\\Users\\Hide\\repository\\thermal-deformation-optcomm\\inputs\\spacecraft_models\\generated_bus.yaml"
+  },
+  "outputs": {
+    "thermal_dwg": "C:\\Users\\Hide\\v2_Thermal_Desktop_Models\\research_thermal_model_generated\\research_thermal_model_generated.dwg",
+    "structural_dir": "C:\\Users\\Hide\\Femap\\research_model_generated",
+    "modfem": "C:\\Users\\Hide\\Femap\\research_model_generated\\research_model_generated_rbe3b.modfem"
+  },
+  "created_at": "2026-12-02T11:15:59+09:00",
+  "directory": "C:\\Users\\Hide\\repository\\thermal-deformation-optcomm\\inputs\\spacecraft_models\\registry\\B0_hand_equivalent\\r001_8e41b139cff2"
+}

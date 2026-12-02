@@ -1,0 +1,17 @@
+{
+  "model_id": "stt_px",
+  "spec_path": "inputs\\spacecraft_models\\stt_px.yaml",
+  "spec_hash": "56fabd52b1debb922f451c6afd1fd85cc90bb874aaf5bc3f6a99c17a889991de",
+  "model_hash": "56fabd52b1debb922f451c6afd1fd85cc90bb874aaf5bc3f6a99c17a889991de",
+  "case_id": "5,9",
+  "lifecycle": "scratch",
+  "inputs": {
+    "dwg": "C:\\Users\\Hide\\v2_Thermal_Desktop_Models\\research_thermal_model_stt_px\\research_thermal_model_stt_px.dwg",
+    "spec": "inputs\\spacecraft_models\\stt_px.yaml"
+  },
+  "outputs": {
+    "femap_root": "C:\\Users\\Hide\\Femap\\research_model_stt_px",
+    "staging": "C:\\Users\\Hide\\Femap\\research_model_stt_px\\_td_mapper_staging"
+  },
+  "created_at": "2026-12-02T14:29:25+09:00"
+}

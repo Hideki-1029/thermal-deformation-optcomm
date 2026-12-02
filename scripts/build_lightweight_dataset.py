@@ -56,6 +56,8 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--probe-set-file", type=Path, default=DEFAULT_PROBE_SET_FILE)
     parser.add_argument("--los-csv-name", default="los_angles.csv")
+    parser.add_argument("--spec", type=Path, default=None)
+    parser.add_argument("--model-id", default=None)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     parser.add_argument("--train-ratio", type=float, default=0.6)
     parser.add_argument("--val-ratio", type=float, default=0.2)
@@ -297,7 +299,25 @@ def main() -> None:
     args = parse_args()
     normalize_ratio(args.train_ratio, args.val_ratio)
 
+    case_label = args.model_id
+    if args.spec:
+        from src.spacecraft_model.spec import load_spec
+
+        loaded = load_spec(args.spec)
+        if args.model_id is None:
+            args.model_id = loaded.name
+        # Spreadsheet rows use case_model (baseline_bus). --model-id is the
+        # results namespace and can differ from that label.
+        case_label = loaded.case_model
+    if args.model_id and args.femap_result_dir == DEFAULT_FEMAP_RESULT_DIR:
+        args.femap_result_dir = DEFAULT_FEMAP_RESULT_DIR / args.model_id
+    if args.model_id and args.output_dir == DEFAULT_OUTPUT_DIR:
+        args.output_dir = DEFAULT_OUTPUT_DIR / args.model_id
     case_matrix = pd.read_excel(args.case_matrix, sheet_name=args.case_matrix_sheet)
+    if case_label:
+        from src.spacecraft_model.run_context import select_case_rows
+
+        case_matrix = select_case_rows(case_matrix, case_label)
     orbit_catalog = pd.read_excel(args.orbit_catalog, sheet_name=args.orbit_catalog_sheet)
     if "case_id" not in case_matrix.columns:
         raise ValueError(f"{args.case_matrix} does not have case_id column")
@@ -386,6 +406,8 @@ def main() -> None:
         merged = merged.merge(temp_interp, on="time_s", how="left")
         merged = merged.merge(sun_interp, on="time_s", how="left")
         merged["case_id"] = case_id
+        if args.model_id:
+            merged["model_id"] = args.model_id
 
         for col in case_matrix.columns:
             if col == "case_id":

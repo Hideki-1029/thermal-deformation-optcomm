@@ -2,13 +2,24 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
 import yaml
 
 from .paths import DEFAULT_FEMAP_DIR, DEFAULT_FEMAP_MODEL, DEFAULT_SPEC, DEFAULT_TD_DWG
+from .placement import (
+    assert_closed_box,
+    assert_orthonormal,
+    attachment_points,
+    contact_marker,
+    global_size,
+    los_reference,
+    origin_from_mount,
+    outward_normal,
+    support_points,
+)
 
 
 @dataclass(frozen=True)
@@ -66,6 +77,10 @@ class ComponentSpec:
     ray_trace: bool
     thermo_material: str
     optical: str
+    mount_uv: tuple[float, float]
+    axis_x: tuple[float, float, float]
+    axis_y: tuple[float, float, float]
+    boresight: tuple[float, float, float]
 
 
 @dataclass(frozen=True)
@@ -116,6 +131,7 @@ class OpticalSpec:
 @dataclass(frozen=True)
 class BusSpec:
     name: str
+    case_model: str
     source: Path
     thermal_dwg: Path
     structural_dir: Path
@@ -188,8 +204,19 @@ def _parse(raw: dict[str, Any], source: Path) -> BusSpec:
     thermal = raw["thermal"]
     material = raw["material"]
     outputs = raw["outputs"]
+    panels = _panels(raw["panels"])
+    components = _components(raw["components"], panels, float(thermal["face_gap_m"]))
+    rigids = _assemble_rigids(
+        raw.get("rigids") or [],
+        components,
+        panels,
+        float(shell["thickness_m"]),
+        check=True,
+    )
+    constraints = _assemble_constraints(raw.get("constraints"), components, panels, check=True)
     spec = BusSpec(
         name=str(raw["name"]),
+        case_model=str(raw.get("case_model") or raw["name"]),
         source=source,
         thermal_dwg=Path(outputs["thermal_dwg"]),
         structural_dir=Path(outputs["structural_dir"]),
@@ -222,18 +249,83 @@ def _parse(raw: dict[str, Any], source: Path) -> BusSpec:
         component_materials=tuple(
             _thermo_material(name, entry) for name, entry in raw["component_materials"].items()
         ),
-        panels=tuple(_panel(entry) for entry in raw["panels"]),
+        panels=panels,
         edge_contactors=tuple(_edge_contactor(entry) for entry in raw["edge_contactors"]),
-        components=tuple(_component(entry) for entry in raw["components"]),
-        rigids=tuple(_rigid(entry) for entry in raw.get("rigids", ())),
-        constraints=tuple(_constraint(entry) for entry in raw["constraints"]),
+        components=components,
+        rigids=rigids,
+        constraints=constraints,
         symbols=tuple(
             SymbolSpec(str(entry["name"]), str(entry["value"]), str(entry["group"]))
             for entry in raw["symbols"]
         ),
     )
     _check_component_properties(spec)
+    _check_component_symbols(spec)
     return spec
+
+
+def _panels(entries: list[dict[str, Any]]) -> tuple[PanelSpec, ...]:
+    panels = tuple(_panel(entry) for entry in entries)
+    _check_panel_geometry(panels)
+    return panels
+
+
+def _components(
+    entries: list[dict[str, Any]], panels: tuple[PanelSpec, ...], face_gap_m: float
+) -> tuple[ComponentSpec, ...]:
+    found = {panel.name: panel for panel in panels}
+    return tuple(_component(entry, found[str(entry["panel"])], face_gap_m) for entry in entries)
+
+
+def _check_panel_geometry(panels: tuple[PanelSpec, ...]) -> None:
+    names = [panel.name for panel in panels]
+    if len(names) != len(set(names)):
+        raise ValueError(f"panel names are repeated: {names}")
+    for panel in panels:
+        assert_orthonormal(panel.x_dir.as_tuple(), panel.y_dir.as_tuple(), panel.name)
+    outer_names = ("PANEL_MX", "PANEL_PX", "PANEL_MY", "PANEL_PY", "PANEL_MZ", "PANEL_PZ")
+    outer = [panel for panel in panels if panel.name in outer_names]
+    if len(outer) != len(outer_names):
+        missing = [name for name in outer_names if name not in names]
+        raise ValueError(f"outer panels are missing: {missing}")
+    assert_closed_box(
+        tuple(
+            (
+                panel.name,
+                panel.origin.as_tuple(),
+                panel.x_dir.as_tuple(),
+                panel.y_dir.as_tuple(),
+                panel.size_x_m,
+                panel.size_y_m,
+            )
+            for panel in outer
+        )
+    )
+
+
+def _check_component_symbols(spec: BusSpec) -> None:
+    """``heat_w`` and ``conductance_w_per_k`` must match the TD symbols."""
+    values = {item.name: item.value for item in spec.symbols}
+    edge = values.get(spec.edge_conductance_symbol)
+    if edge is None or not _close_number(float(edge), spec.edge_conductance_w_per_k):
+        raise ValueError(
+            f"{spec.edge_conductance_symbol} must equal {spec.edge_conductance_w_per_k}"
+        )
+    for component in spec.components:
+        heat_name = f"INT_HEAT_{component.name}"
+        cond_name = f"COND_{component.name}_PANEL_ABS"
+        if component.conductance_symbol != cond_name:
+            raise ValueError(f"{component.name} conductance symbol must be {cond_name}")
+        heat = values.get(heat_name)
+        cond = values.get(cond_name)
+        if heat is None or not _close_number(float(heat), component.heat_w):
+            raise ValueError(f"{heat_name} must equal heat_w {component.heat_w}")
+        if cond is None or not _close_number(float(cond), component.conductance_w_per_k):
+            raise ValueError(f"{cond_name} must equal conductance_w_per_k {component.conductance_w_per_k}")
+
+
+def _close_number(actual: float, expected: float) -> bool:
+    return abs(actual - expected) <= 1.0e-6 * max(1.0, abs(expected))
 
 
 def _check_component_properties(spec: BusSpec) -> None:
@@ -288,40 +380,70 @@ def _layer(entry: dict[str, Any]) -> LayerSpec:
     )
 
 
-def _component(entry: dict[str, Any]) -> ComponentSpec:
+def _component(entry: dict[str, Any], panel: PanelSpec, face_gap_m: float) -> ComponentSpec:
+    name = str(entry["name"])
+    x_dir = panel.x_dir.as_tuple()
+    y_dir = panel.y_dir.as_tuple()
+    if "size_uvn_m" in entry:
+        along_u, along_v, thickness = (float(item) for item in entry["size_uvn_m"])
+        size = Vec3(*global_size(x_dir, y_dir, along_u, along_v, thickness))
+    elif "size_m" in entry:
+        size = _vec(entry["size_m"])
+    else:
+        raise ValueError(f"{name} needs size_m or size_uvn_m")
+    if "mount_uv_m" not in entry:
+        raise ValueError(f"{name} needs mount_uv_m so the face gap can place it")
+    uv = (float(entry["mount_uv_m"][0]), float(entry["mount_uv_m"][1]))
+    placed = origin_from_mount(
+        panel.origin.as_tuple(),
+        x_dir,
+        y_dir,
+        size.as_tuple(),
+        uv,
+        face_gap_m,
+    )
+    origin = Vec3(*placed)
+    if "origin_m" in entry and not _close_vec(origin, _vec(entry["origin_m"])):
+        raise ValueError(f"{name} origin_m does not match mount_uv_m and face_gap_m")
+    center = Vec3(
+        origin.x + size.x / 2.0,
+        origin.y + size.y / 2.0,
+        origin.z + size.z / 2.0,
+    )
+    if "xyz_m" in entry and not _close_vec(center, _vec(entry["xyz_m"])):
+        raise ValueError(f"{name} xyz_m is not the center of the placed solid")
+    boresight = outward_normal(x_dir, y_dir)
+    marker = contact_marker(x_dir, y_dir)
+    if "from_marker" in entry and int(entry["from_marker"]) != marker:
+        raise ValueError(
+            f"{name} from_marker is {entry['from_marker']}; the {panel.name} face uses {marker}"
+        )
     return ComponentSpec(
-        name=str(entry["name"]),
+        name=name,
         panel=str(entry["panel"]),
-        xyz=_vec(entry["xyz_m"]),
-        origin=_vec(entry["origin_m"]),
-        size=_vec(entry["size_m"]),
+        xyz=center,
+        origin=origin,
+        size=size,
         layer=str(entry["layer"]),
         heat_w=float(entry["heat_w"]),
         conductance_w_per_k=float(entry["conductance_w_per_k"]),
         conductance_symbol=str(entry["conductance_symbol"]),
         los=bool(entry.get("los", False)),
-        from_marker=int(entry["from_marker"]),
+        from_marker=marker,
         ray_trace=bool(entry["ray_trace"]),
         thermo_material=str(entry["thermo_material"]),
         optical=str(entry["optical"]),
+        mount_uv=uv,
+        axis_x=x_dir,
+        axis_y=y_dir,
+        boresight=boresight,
     )
 
 
-def _rigid(entry: dict[str, Any]) -> RigidSpec:
-    reference_dof = _dof(entry["reference_dof"], "rigid reference")
-    dependent_dof = _dof(entry["dependent_dof"], "rigid dependent")
-    nodes = tuple(_vec(item) for item in entry["nodes_m"])
-    if len(nodes) < 2:
-        raise ValueError(f"{entry['name']} spider needs at least two panel nodes")
-    return RigidSpec(
-        name=str(entry["name"]),
-        panel=str(entry["panel"]),
-        reference=_vec(entry["reference_m"]),
-        reference_dof=reference_dof,
-        dependent_dof=dependent_dof,
-        weight=float(entry["weight"]),
-        mass_kg=float(entry["mass_kg"]),
-        nodes=nodes,
+def _close_vec(actual: Vec3, expected: Vec3) -> bool:
+    return all(
+        abs(left - right) <= 1.0e-6
+        for left, right in zip(actual.as_tuple(), expected.as_tuple(), strict=True)
     )
 
 
@@ -331,6 +453,216 @@ def _constraint(entry: dict[str, Any]) -> ConstraintSpec:
         xyz=_vec(entry["xyz_m"]),
         dof=_dof(entry["dof"], "constraint"),
     )
+
+
+_DEFAULT_MASS_KG = {"LCT": 5.0, "STT": 2.0}
+_DEFAULT_REFERENCE_DOF = (1, 2, 3, 4, 5, 6)
+_DEFAULT_DEPENDENT_DOF = (1, 2, 3)
+
+
+def remount(spec: BusSpec) -> BusSpec:
+    """Rebuild contact markers, RBE3, supports, and LOS from the component mounts."""
+    panels = {panel.name: panel for panel in spec.panels}
+    components = tuple(
+        _reposition(component, panels[component.panel], spec.face_gap_m) for component in spec.components
+    )
+    return replace(
+        spec,
+        components=components,
+        rigids=_assemble_rigids(spec.rigids, components, spec.panels, spec.thickness_m, check=False),
+        constraints=_assemble_constraints(None, components, spec.panels, check=False),
+    )
+
+
+def _reposition(component: ComponentSpec, panel: PanelSpec, face_gap_m: float) -> ComponentSpec:
+    x_dir = panel.x_dir.as_tuple()
+    y_dir = panel.y_dir.as_tuple()
+    placed = origin_from_mount(
+        panel.origin.as_tuple(),
+        x_dir,
+        y_dir,
+        component.size.as_tuple(),
+        component.mount_uv,
+        face_gap_m,
+    )
+    origin = Vec3(*placed)
+    center = Vec3(
+        origin.x + component.size.x / 2.0,
+        origin.y + component.size.y / 2.0,
+        origin.z + component.size.z / 2.0,
+    )
+    boresight = outward_normal(x_dir, y_dir)
+    return replace(
+        component,
+        panel=panel.name,
+        origin=origin,
+        xyz=center,
+        from_marker=contact_marker(x_dir, y_dir),
+        axis_x=x_dir,
+        axis_y=y_dir,
+        boresight=boresight,
+    )
+
+
+def _assemble_rigids(
+    entries: list[Any],
+    components: tuple[ComponentSpec, ...],
+    panels: tuple[PanelSpec, ...],
+    shell_thickness: float,
+    *,
+    check: bool,
+) -> tuple[RigidSpec, ...]:
+    by_name = {_entry_name(entry): entry for entry in entries}
+    found = {panel.name: panel for panel in panels}
+    rigids: list[RigidSpec] = []
+    for component in components:
+        if not component.los:
+            continue
+        panel = found[component.panel]
+        reference = Vec3(
+            *los_reference(
+                panel.origin.as_tuple(),
+                panel.x_dir.as_tuple(),
+                panel.y_dir.as_tuple(),
+                component.origin.as_tuple(),
+                component.size.as_tuple(),
+                shell_thickness,
+            )
+        )
+        nodes = tuple(
+            Vec3(*point)
+            for point in attachment_points(
+                panel.origin.as_tuple(),
+                panel.x_dir.as_tuple(),
+                panel.y_dir.as_tuple(),
+                component.mount_uv,
+                component.name,
+            )
+        )
+        entry = by_name.get(component.name)
+        if check and entry is not None:
+            _check_rigid_entry(entry, component, reference, nodes)
+        rigids.append(
+            RigidSpec(
+                name=component.name,
+                panel=component.panel,
+                reference=reference,
+                reference_dof=_entry_dof(entry, "reference_dof", _DEFAULT_REFERENCE_DOF),
+                dependent_dof=_entry_dof(entry, "dependent_dof", _DEFAULT_DEPENDENT_DOF),
+                weight=_entry_float(entry, "weight", 1.0),
+                mass_kg=_entry_mass(entry, component.name),
+                nodes=nodes,
+            )
+        )
+    return tuple(rigids)
+
+
+def _assemble_constraints(
+    entries: list[dict[str, Any]] | None,
+    components: tuple[ComponentSpec, ...],
+    panels: tuple[PanelSpec, ...],
+    *,
+    check: bool,
+) -> tuple[ConstraintSpec, ...]:
+    stt = next((component for component in components if component.name == "STT"), None)
+    if stt is None:
+        raise ValueError("STT mount is required to place the 3-2-1 supports")
+    found = {panel.name: panel for panel in panels}
+    panel = found[stt.panel]
+    derived = tuple(
+        ConstraintSpec(stt.panel, Vec3(*point), dof)
+        for point, dof in support_points(
+            panel.origin.as_tuple(),
+            panel.x_dir.as_tuple(),
+            panel.y_dir.as_tuple(),
+            stt.mount_uv,
+        )
+    )
+    if not check or entries is None:
+        return derived
+    parsed = tuple(_constraint(entry) for entry in entries)
+    if len(parsed) != len(derived):
+        raise ValueError("constraints do not match the three supports generated from the STT mount")
+    for got, expected in zip(parsed, derived, strict=True):
+        if got.panel != expected.panel or got.dof != expected.dof or not _close_vec(got.xyz, expected.xyz):
+            raise ValueError(
+                "a constraint coordinate does not match the STT mount; "
+                "delete the constraint list and let the mount generate it"
+            )
+    return derived
+
+
+def _check_rigid_entry(
+    entry: Any,
+    component: ComponentSpec,
+    reference: Vec3,
+    nodes: tuple[Vec3, ...],
+) -> None:
+    panel_name = _entry_optional(entry, "panel")
+    if panel_name is not None and str(panel_name) != component.panel:
+        raise ValueError(f"{component.name} rigid panel is {panel_name}; the mount is on {component.panel}")
+    recorded = _entry_optional(entry, "reference_m")
+    if recorded is not None and not _close_vec(reference, _vec(list(recorded))):
+        raise ValueError(f"{component.name} reference_m does not match the mount")
+    recorded_nodes = _entry_optional(entry, "nodes_m")
+    if recorded_nodes is None:
+        return
+    parsed = tuple(_vec(list(item)) for item in recorded_nodes)
+    if len(parsed) != len(nodes) or any(
+        not _close_vec(got, expected) for got, expected in zip(parsed, nodes, strict=True)
+    ):
+        raise ValueError(
+            f"{component.name} nodes_m do not match the mount; delete them and let the mount generate the RBE3"
+        )
+
+
+def _entry_name(entry: Any) -> str:
+    if isinstance(entry, dict):
+        return str(entry["name"])
+    return str(entry.name)
+
+
+def _entry_optional(entry: Any, key: str) -> Any:
+    if isinstance(entry, dict):
+        return entry.get(key)
+    if key == "panel":
+        return entry.panel
+    if key == "reference_m":
+        return entry.reference.as_tuple()
+    if key == "nodes_m":
+        return [node.as_tuple() for node in entry.nodes]
+    return getattr(entry, key)
+
+
+def _entry_mass(entry: Any, name: str) -> float:
+    if entry is None:
+        try:
+            return _DEFAULT_MASS_KG[name]
+        except KeyError as exc:
+            raise ValueError(f"{name} needs mass_kg") from exc
+    if isinstance(entry, dict):
+        if "mass_kg" not in entry:
+            return _entry_mass(None, name)
+        return float(entry["mass_kg"])
+    return float(entry.mass_kg)
+
+
+def _entry_float(entry: Any, key: str, default: float) -> float:
+    if entry is None:
+        return default
+    if isinstance(entry, dict):
+        return float(entry[key]) if key in entry else default
+    return float(getattr(entry, key))
+
+
+def _entry_dof(entry: Any, key: str, default: tuple[int, ...]) -> tuple[int, ...]:
+    if entry is None:
+        return default
+    if isinstance(entry, dict):
+        if key not in entry:
+            return default
+        return _dof(entry[key], key)
+    return tuple(getattr(entry, key))
 
 
 def _dof(values: list[int], label: str) -> tuple[int, ...]:

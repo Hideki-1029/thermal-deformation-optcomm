@@ -15,7 +15,10 @@ from typing import Any
 from src.thermal_desktop.opentd_runtime import connect_thermal_desktop
 
 from ..paths import DEFAULT_EXTRACT_DIR, DEFAULT_TD_DWG
+from ..run_context import run_manifest, write_manifest
 from ..serialize import as_data, write_csv, write_json
+from ..spec import load_spec
+from .readback import check_thermal_contents, read_thermal_snapshot
 
 
 def extract_td(td: Any, output_dir: Path) -> dict[str, Any]:
@@ -272,17 +275,40 @@ def _text(value: Any) -> str | None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dwg", type=Path, default=DEFAULT_TD_DWG)
+    parser.add_argument("--spec", type=Path, default=None)
+    parser.add_argument("--model-id", default=None)
+    parser.add_argument("--dwg", type=Path, default=None)
     parser.add_argument("--attach-only", action="store_true")
-    parser.add_argument("--output-dir", type=Path, default=DEFAULT_EXTRACT_DIR / "td")
+    parser.add_argument("--output-dir", type=Path, default=None)
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    td, _opentd = connect_thermal_desktop(dwg_path=args.dwg, attach_only=args.attach_only)
+    spec = load_spec(args.spec) if args.spec or args.model_id else None
+    model_id = args.model_id or (spec.name if spec is not None else None)
+    dwg = args.dwg or (spec.thermal_dwg if spec is not None else DEFAULT_TD_DWG)
+    output_dir = args.output_dir or (
+        DEFAULT_EXTRACT_DIR / model_id / "td" if model_id else DEFAULT_EXTRACT_DIR / "td"
+    )
+    td, _opentd = connect_thermal_desktop(dwg_path=dwg, attach_only=args.attach_only)
     try:
-        summary = extract_td(td, args.output_dir)
+        summary = extract_td(td, output_dir)
+        if spec is not None:
+            errors = check_thermal_contents(spec, read_thermal_snapshot(td))
+            summary["readback_errors"] = errors
+            if errors:
+                raise RuntimeError("thermal readback failed:\n" + "\n".join(errors))
+            write_manifest(
+                output_dir,
+                run_manifest(
+                    model_id=model_id or spec.name,
+                    spec_path=spec.source,
+                    case_id=None,
+                    inputs={"dwg": str(dwg), "spec": str(spec.source)},
+                    outputs={"extract": str(output_dir)},
+                ),
+            )
     finally:
         disconnect = getattr(td, "Disconnect", None)
         if callable(disconnect):
@@ -293,7 +319,7 @@ def main(argv: list[str] | None = None) -> int:
     print(
         "TD extract: "
         f"nodes={summary['n_nodes']} conductors={summary['n_conductors']} "
-        f"rectangles={summary['n_rectangles']} -> {args.output_dir}",
+        f"rectangles={summary['n_rectangles']} -> {output_dir}",
         flush=True,
     )
     if summary["errors"]:

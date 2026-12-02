@@ -11,7 +11,9 @@ from pathlib import Path
 from typing import Any
 
 from ..paths import DEFAULT_EXTRACT_DIR, DEFAULT_FEMAP_DIR, DEFAULT_MAPPER_CASE
+from ..run_context import run_manifest, write_manifest
 from ..serialize import write_csv, write_json
+from ..spec import load_spec
 
 
 MAPPER_NAME = "outputMapSummaryGridPoints.txt"
@@ -115,22 +117,37 @@ def _float(text: str) -> float | None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model-root", type=Path, default=DEFAULT_FEMAP_DIR)
+    parser.add_argument("--spec", type=Path, default=None)
+    parser.add_argument("--model-id", default=None)
+    parser.add_argument("--model-root", type=Path, default=None)
     parser.add_argument("--case", default=DEFAULT_MAPPER_CASE)
-    parser.add_argument(
-        "--output-dir",
-        type=Path,
-        default=DEFAULT_EXTRACT_DIR / "mapper",
-    )
+    parser.add_argument("--output-dir", type=Path, default=None)
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    case_dir = resolve_case_dir(args.model_root, args.case)
-    summary = extract_mapper(case_dir, args.output_dir)
+    spec = load_spec(args.spec) if args.spec or args.model_id else None
+    model_id = args.model_id or (spec.name if spec is not None else None)
+    model_root = args.model_root or (spec.structural_dir if spec is not None else DEFAULT_FEMAP_DIR)
+    output_dir = args.output_dir or (
+        DEFAULT_EXTRACT_DIR / model_id / "mapper" if model_id else DEFAULT_EXTRACT_DIR / "mapper"
+    )
+    case_dir = resolve_case_dir(model_root, args.case)
+    summary = extract_mapper(case_dir, output_dir)
+    if spec is not None:
+        write_manifest(
+            output_dir,
+            run_manifest(
+                model_id=model_id or spec.name,
+                spec_path=spec.source,
+                case_id=args.case,
+                inputs={"case_dir": str(case_dir), "spec": str(spec.source)},
+                outputs={"extract": str(output_dir)},
+            ),
+        )
     print(
-        f"mapper grid points: {summary['n_grid_points']} -> {args.output_dir}",
+        f"mapper grid points: {summary['n_grid_points']} -> {output_dir}",
         flush=True,
     )
     return 0

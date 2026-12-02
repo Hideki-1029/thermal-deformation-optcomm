@@ -49,8 +49,13 @@ def is_hand_femap_model(model_name: str) -> bool:
     return bool(text) and text.endswith(_HAND_MODFEM) and _HAND_DIR.casefold() not in text and "generated" not in text
 
 
-def import_structural(spec: BusSpec) -> dict[str, object]:
-    summary = build_structural(spec)
+def import_structural(
+    spec: BusSpec,
+    *,
+    output_mode: str = "reuse",
+    model_id: str | None = None,
+) -> dict[str, object]:
+    summary = build_structural(spec, output_mode=output_mode, model_id=model_id)
     mesh = build_mesh(spec)
     destination = generated_modfem(spec).resolve()
     _refuse_destination(destination)
@@ -327,11 +332,99 @@ def _save_as(app, path: Path, divisions: int, prefer: Path | None = None) -> Pat
     raise FemapComError("feFileSaveAs failed: " + ", ".join(errors))
 
 
+def model_name_matches_modfem(model_name: str, modfem: Path) -> bool:
+    """Match a Femap window title to one modfem file name.
+
+    ``research_model_generated.modfem`` must not match
+    ``research_model_generated_rbe3b.modfem``. Femap puts the file name in
+    brackets, as in ``[research_model_generated.modfem]``.
+    """
+    target = modfem.name.casefold()
+    text = str(model_name or "").replace("/", "\\").casefold()
+    start = text.find(target)
+    if start < 0:
+        return False
+    after = text[start + len(target) : start + len(target) + 1]
+    return after in {"", " ", "\\", "-", "]"}
+
+
+def connect_named_modfem(modfem: Path):
+    """Attach to the Femap window whose model is this file, not a title substring."""
+    import ctypes
+    from ctypes import wintypes
+
+    import pythoncom
+    import win32gui
+    import win32process
+    from win32com.client import Dispatch
+
+    class _GUID(ctypes.Structure):
+        _fields_ = [
+            ("Data1", ctypes.c_ulong),
+            ("Data2", ctypes.c_ushort),
+            ("Data3", ctypes.c_ushort),
+            ("Data4", ctypes.c_ubyte * 8),
+        ]
+
+    iid = _GUID()
+    iid.Data1 = 0x00020400
+    iid.Data2 = 0
+    iid.Data3 = 0
+    iid.Data4[:] = (0xC0, 0, 0, 0, 0, 0, 0, 0x46)
+    oleacc = ctypes.windll.oleacc
+    oleacc.AccessibleObjectFromWindow.argtypes = [
+        wintypes.HWND,
+        wintypes.DWORD,
+        ctypes.POINTER(_GUID),
+        ctypes.POINTER(ctypes.c_void_p),
+    ]
+    oleacc.AccessibleObjectFromWindow.restype = ctypes.c_long
+    target = modfem.name.casefold()
+    found: list[tuple[int, str]] = []
+
+    def _visit(hwnd, _unused) -> None:
+        title = win32gui.GetWindowText(hwnd)
+        if not model_name_matches_modfem(title, modfem):
+            return
+        _thread, pid = win32process.GetWindowThreadProcessId(hwnd)
+        if pid <= 0:
+            return
+        found.append((hwnd, title))
+
+    win32gui.EnumWindows(_visit, None)
+    if not found:
+        raise FemapComError(f"No open Femap window for {modfem.name}.")
+    hwnd, title = found[0]
+    pointer = ctypes.c_void_p()
+    hr = oleacc.AccessibleObjectFromWindow(
+        hwnd, 0xFFFFFFF0, ctypes.byref(iid), ctypes.byref(pointer)
+    )
+    if hr != 0 or not pointer.value:
+        raise FemapComError(f"Could not attach to {title!r} (hr={hr}).")
+    app = Dispatch(pythoncom.ObjectFromAddress(pointer.value, pythoncom.IID_IDispatch))
+    name = str(getattr(app, "ModelName", "") or "")
+    if is_hand_femap_model(name) or not model_name_matches_modfem(name or title, modfem):
+        raise FemapComError(f"Refusing to run on this Femap model: {name or title}")
+    if target not in (name or title).casefold():
+        raise FemapComError(f"Femap model is not {modfem.name}: {name or title}")
+    if "\\" in name or "/" in name:
+        opened = Path(name)
+        if str(opened.resolve()).casefold() != str(Path(modfem).resolve()).casefold():
+            raise FemapComError(f"Open Femap model is {opened}, expected {modfem}")
+    return app, name or title
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--spec", type=Path, default=None)
+    parser.add_argument("--model-id", default=None)
+    parser.add_argument("--output-mode", choices=("reuse", "overwrite", "new"), default="reuse")
     args = parser.parse_args(argv)
-    summary = import_structural(load_spec(args.spec))
+    summary = import_structural(
+        load_spec(args.spec),
+        output_mode=args.output_mode,
+        model_id=args.model_id,
+    )
     print(
         f"Femap model ({summary['n_structural_nodes']} nodes, "
         f"{summary['n_quads']} quads) -> {summary['modfem']}",

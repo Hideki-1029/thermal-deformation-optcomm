@@ -21,7 +21,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.spacecraft_model.femap.import_structural import is_hand_femap_model
+from src.spacecraft_model.femap.import_structural import connect_named_modfem
+from src.spacecraft_model.run_context import (
+    case_result_dir,
+    existing_modfem,
+    run_manifest,
+    write_manifest,
+)
 from src.spacecraft_model.femap.map_temperatures import (
     apply_local_id_map,
     load_local_id_map,
@@ -30,6 +36,7 @@ from src.spacecraft_model.femap.map_temperatures import (
     render_temp_cards,
 )
 from src.spacecraft_model.geometry import build_mesh
+from src.spacecraft_model.los import los_node_config
 from src.spacecraft_model.spec import load_spec
 
 from .export_stt_lct_excel import export_stt_lct_results
@@ -78,8 +85,9 @@ def write_temperature_file(
     destination: Path,
     *,
     node_table: Path | None = None,
+    spec_path: Path | None = None,
 ) -> list[float]:
-    spec = load_spec()
+    spec = load_spec(spec_path)
     mesh = build_mesh(spec)
     samples = parse_sinda_nodes(sinda_out)
     id_map = load_local_id_map(spec, node_table) if node_table is not None else None
@@ -143,74 +151,9 @@ def _summary(compared: pd.DataFrame) -> dict[str, float]:
     return summary
 
 
-def _generated_session():
-    """Attach to the generated Femap window.
-
-    GetActiveObject stays on the first Femap process. The hand model is that
-    process, so the generated window is reached from its own HWND.
-    """
-    import ctypes
-    from ctypes import wintypes
-
-    import pythoncom
-    import win32gui
-    import win32process
-    from win32com.client import Dispatch
-
-    class _GUID(ctypes.Structure):
-        _fields_ = [
-            ("Data1", ctypes.c_ulong),
-            ("Data2", ctypes.c_ushort),
-            ("Data3", ctypes.c_ushort),
-            ("Data4", ctypes.c_ubyte * 8),
-        ]
-
-    iid = _GUID()
-    iid.Data1 = 0x00020400
-    iid.Data2 = 0
-    iid.Data3 = 0
-    iid.Data4[:] = (0xC0, 0, 0, 0, 0, 0, 0, 0x46)
-    oleacc = ctypes.windll.oleacc
-    oleacc.AccessibleObjectFromWindow.argtypes = [
-        wintypes.HWND,
-        wintypes.DWORD,
-        ctypes.POINTER(_GUID),
-        ctypes.POINTER(ctypes.c_void_p),
-    ]
-    oleacc.AccessibleObjectFromWindow.restype = ctypes.c_long
-
-    found: list[tuple[int, str]] = []
-
-    def _visit(hwnd, _unused) -> None:
-        title = win32gui.GetWindowText(hwnd)
-        if "rbe3b" not in title.casefold():
-            return
-        _thread, pid = win32process.GetWindowThreadProcessId(hwnd)
-        if pid <= 0:
-            return
-        found.append((hwnd, title))
-
-    win32gui.EnumWindows(_visit, None)
-    if not found:
-        raise FemapComError(
-            "No open Femap window for research_model_generated_rbe3b.modfem."
-        )
-    hwnd, title = found[0]
-    pointer = ctypes.c_void_p()
-    hr = oleacc.AccessibleObjectFromWindow(
-        hwnd, 0xFFFFFFF0, ctypes.byref(iid), ctypes.byref(pointer)
-    )
-    if hr != 0 or not pointer.value:
-        raise FemapComError(f"Could not attach to {title!r} (hr={hr}).")
-    app = Dispatch(pythoncom.ObjectFromAddress(pointer.value, pythoncom.IID_IDispatch))
-    name = str(getattr(app, "ModelName", "") or "")
-    if (
-        is_hand_femap_model(name)
-        or "generated" not in name.casefold()
-        or "rbe3b" not in name.casefold()
-    ):
-        raise FemapComError(f"Refusing to run on this Femap model: {name or title}")
-    return app, name
+def _generated_session(modfem: Path):
+    """Attach to the Femap window for this modfem path."""
+    return connect_named_modfem(modfem)
 
 
 def _short_path(path: Path) -> str:
@@ -223,27 +166,8 @@ def _short_path(path: Path) -> str:
     return buffer.value
 
 
-def _node_config(mesh, path: Path) -> Path:
-    config = {
-        "excel_displacement_unit": "m",
-        "excel_rotation_unit": "rad",
-        "relative_vector_from": "STT",
-        "relative_vector_to": "LCT",
-        "reference_surfaces": {
-            "LCT_nominal_los_axis": {"unit_vector": [0.0, 0.0, -1.0]}
-        },
-        "points": {
-            "LCT": {
-                "node_id": mesh.los_nodes["LCT"],
-                "cad_position_m": [0.3, 0.3, 0.05],
-            },
-            "STT": {
-                "node_id": mesh.los_nodes["STT"],
-                "cad_position_m": [0.3, 0.3, 0.95],
-            },
-        },
-    }
-    path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+def _node_config(spec, mesh, path: Path) -> Path:
+    path.write_text(json.dumps(los_node_config(spec, mesh), indent=2) + "\n", encoding="utf-8")
     return path
 
 
@@ -391,6 +315,8 @@ def _publish(
     *,
     tag: str = "",
     case_id: str = CASE_ID,
+    model_id: str | None = None,
+    spec_path: Path | None = None,
 ) -> dict[str, float]:
     if entity_count(app, FT_OUT_CASE) < len(times):
         deck = _latest_deck(case_dir)
@@ -399,11 +325,15 @@ def _publish(
             raise FemapComError(f"No results to import: {op2}")
         print(f"  importing {op2.name}", flush=True)
         import_nastran_results_op2(app, op2)
-    mesh = build_mesh(load_spec())
-    result_dir = REPO_ROOT / "results" / "femap_deformation" / "generated" / case_id
+    spec = load_spec(spec_path)
+    mesh = build_mesh(spec)
+    if model_id:
+        result_dir = case_result_dir(model_id, case_id)
+    else:
+        result_dir = REPO_ROOT / "results" / "femap_deformation" / "generated" / case_id
     if tag:
         result_dir = result_dir / tag
-    config = _node_config(mesh, case_dir / "stt_lct_node_config.json")
+    config = _node_config(spec, mesh, case_dir / "stt_lct_node_config.json")
     excel = result_dir / f"{case_id}.xlsx"
     export_stt_lct_results(app, excel, node_config_path=config, include_panel_centers=False)
     try:
@@ -428,6 +358,17 @@ def _publish(
     compared = compare_los(motion, hand_los, result_dir / "los_compare.csv")
     summary = _summary(compared)
     pd.Series(summary).to_csv(result_dir / "los_summary.csv", header=["value"])
+    if model_id and spec_path is not None:
+        write_manifest(
+            result_dir,
+            run_manifest(
+                model_id=model_id,
+                spec_path=spec_path,
+                case_id=case_id,
+                inputs={"sinda": str(case_dir), "spec": str(spec_path)},
+                outputs={"los_angles": str(result_dir / "los_angles.csv")},
+            ),
+        )
     return summary
 
 
@@ -441,6 +382,9 @@ def run_case(
     tag: str = "",
     node_table: Path | None = None,
     case_id: str = CASE_ID,
+    model_id: str | None = None,
+    spec_path: Path | None = None,
+    modfem: Path | None = None,
 ) -> dict[str, float]:
     case_dir = structural_dir / case_id
     if tag:
@@ -450,9 +394,18 @@ def run_case(
     if resume:
         times = pd.read_csv(times_path)["time_s"].astype(float).tolist()
         print(f"resume {len(times)} times from {times_path}", flush=True)
-        app, model_name = _generated_session()
+        app, model_name = _generated_session(modfem or existing_modfem(structural_dir))
         print(f"Femap: {model_name}", flush=True)
-        return _publish(app, times, case_dir, hand_los, tag=tag, case_id=case_id)
+        return _publish(
+            app,
+            times,
+            case_dir,
+            hand_los,
+            tag=tag,
+            case_id=case_id,
+            model_id=model_id,
+            spec_path=spec_path,
+        )
 
     if (
         temp_file.is_file()
@@ -463,10 +416,12 @@ def run_case(
         print(f"reusing {temp_file} ({len(times)} times)", flush=True)
     else:
         print(f"mapping {sinda_out}", flush=True)
-        times = write_temperature_file(sinda_out, temp_file, node_table=node_table)
+        times = write_temperature_file(
+            sinda_out, temp_file, node_table=node_table, spec_path=spec_path
+        )
         print(f"  {len(times)} times -> {temp_file}", flush=True)
 
-    app, model_name = _generated_session()
+    app, model_name = _generated_session(modfem or existing_modfem(structural_dir))
     print(f"Femap: {model_name}", flush=True)
     app.DialogAutoSkip = 1
     app.DialogAutoSkipMsg = 1
@@ -482,11 +437,22 @@ def run_case(
     if n_cases != len(times):
         raise FemapComError(f"Built {n_cases} analysis cases for {len(times)} times.")
     _solve(app, case_dir, timeout_sec=timeout_sec)
-    return _publish(app, times, case_dir, hand_los, tag=tag, case_id=case_id)
+    return _publish(
+        app,
+        times,
+        case_dir,
+        hand_los,
+        tag=tag,
+        case_id=case_id,
+        model_id=model_id,
+        spec_path=spec_path,
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--spec", type=Path, default=None)
+    parser.add_argument("--model-id", default=None)
     parser.add_argument("--case", default=CASE_ID)
     parser.add_argument("--sinda-out", type=Path, default=None)
     parser.add_argument("--structural-dir", type=Path, default=DEFAULT_STRUCTURAL_DIR)
@@ -509,6 +475,14 @@ def main(argv: list[str] | None = None) -> int:
         help="Extracted TD node table, used when submodel ids are not the generated 1..25 grid.",
     )
     args = parser.parse_args(argv)
+    spec = load_spec(args.spec) if args.spec or args.model_id else None
+    model_id = args.model_id or (spec.name if spec is not None else None)
+    structural_dir = args.structural_dir
+    modfem = None
+    if spec is not None:
+        if args.structural_dir == DEFAULT_STRUCTURAL_DIR:
+            structural_dir = spec.structural_dir
+        modfem = existing_modfem(structural_dir)
     sinda_out = args.sinda_out or (
         DEFAULT_SINDA.parent / f"{args.case}.out"
     )
@@ -517,13 +491,16 @@ def main(argv: list[str] | None = None) -> int:
     )
     summary = run_case(
         sinda_out=sinda_out,
-        structural_dir=args.structural_dir,
+        structural_dir=structural_dir,
         hand_los=hand_los,
         timeout_sec=args.timeout_sec,
         resume=args.resume,
         tag=args.tag,
         node_table=args.thermal_nodes,
         case_id=args.case,
+        model_id=model_id,
+        spec_path=spec.source if spec is not None else None,
+        modfem=modfem,
     )
     for key, value in summary.items():
         print(f"{key}: {value:.6g}", flush=True)

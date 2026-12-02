@@ -12,11 +12,14 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
 from .femap.build_structural import main as structural_main
 from .femap.import_structural import main as import_structural_main
 from .femap.extract_femap import main as femap_main
 from .femap.extract_mapper import main as mapper_main
+from .run_context import REGISTRY_DIR, existing_modfem, register_reference
+from .spec import load_spec
 from .td.build_thermal import main as thermal_main
 from .td.extract_td import main as td_main
 
@@ -32,6 +35,7 @@ def main(argv: list[str] | None = None) -> int:
             "build-structural",
             "import-structural",
             "build-thermal",
+            "register-reference",
         ),
     )
     args, rest = parser.parse_known_args(argv)
@@ -45,7 +49,28 @@ def main(argv: list[str] | None = None) -> int:
         return structural_main(rest)
     if args.command == "import-structural":
         return import_structural_main(rest)
+    if args.command == "register-reference":
+        return _register_reference(rest)
     return thermal_main(rest)
+
+
+def _register_reference(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(description="Register a reference generated model.")
+    parser.add_argument("--spec", type=Path, default=None)
+    parser.add_argument("--model-id", default="B0_hand_equivalent")
+    parser.add_argument("--registry", type=Path, default=None)
+    args = parser.parse_args(argv)
+    spec = load_spec(args.spec)
+    folder = register_reference(
+        registry=args.registry or REGISTRY_DIR,
+        model_id=args.model_id,
+        spec_path=spec.source,
+        thermal_dwg=spec.thermal_dwg,
+        structural_dir=spec.structural_dir,
+        modfem=existing_modfem(spec.structural_dir),
+    )
+    print(folder)
+    return 0
 
 
 if __name__ == "__main__":
