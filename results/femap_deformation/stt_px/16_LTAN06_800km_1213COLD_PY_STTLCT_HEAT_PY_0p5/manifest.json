@@ -1,0 +1,16 @@
+{
+  "model_id": "stt_px",
+  "spec_path": "inputs\\spacecraft_models\\stt_px.yaml",
+  "spec_hash": "56fabd52b1debb922f451c6afd1fd85cc90bb874aaf5bc3f6a99c17a889991de",
+  "model_hash": "56fabd52b1debb922f451c6afd1fd85cc90bb874aaf5bc3f6a99c17a889991de",
+  "case_id": "16_LTAN06_800km_1213COLD_PY_STTLCT_HEAT_PY_0p5",
+  "lifecycle": "scratch",
+  "inputs": {
+    "sinda": "C:\\Users\\Hide\\Femap\\research_model_stt_px\\16_LTAN06_800km_1213COLD_PY_STTLCT_HEAT_PY_0p5",
+    "spec": "inputs\\spacecraft_models\\stt_px.yaml"
+  },
+  "outputs": {
+    "los_angles": "C:\\Users\\Hide\\repository\\thermal-deformation-optcomm\\results\\femap_deformation\\stt_px\\16_LTAN06_800km_1213COLD_PY_STTLCT_HEAT_PY_0p5\\los_angles.csv"
+  },
+  "created_at": "2026-12-03T12:50:22+09:00"
+}
