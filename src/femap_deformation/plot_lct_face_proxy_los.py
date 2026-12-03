@@ -5,7 +5,7 @@ normal as the nominal optical axis, then:
 
     far_field ≈ rotate(u0, R_proxy - R_STT) - u0
 
-Outputs go under ``results/femap_deformation/lct_face_proxy/{case_id}/``.
+Outputs go under ``results/femap_deformation/comparisons/lct_face_proxy/{case_id}/``.
 A merged ``summary.csv`` is kept at the ``lct_face_proxy/`` root.
 Timeseries / plots are opt-in.
 
@@ -31,7 +31,7 @@ from .plot_stt_lct_relative_deformation import (
     DEFAULT_CASE_MATRIX,
     DEFAULT_CONFIG,
     DEFAULT_INPUT_DIR,
-    DEFAULT_OUTPUT_DIR,
+    RESULT_ROOT,
     ROTATION_COMPONENTS,
     apply_case_matrix_time_axis,
     extract_case_index,
@@ -335,7 +335,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     p.add_argument("--excel-dir", type=Path, default=DEFAULT_INPUT_DIR)
     p.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
-    p.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
+    p.add_argument("--output-dir", type=Path, default=RESULT_ROOT / "comparisons")
     p.add_argument("--case-matrix", type=Path, default=DEFAULT_CASE_MATRIX)
     p.add_argument("--sheet-name", default=0)
     p.add_argument(

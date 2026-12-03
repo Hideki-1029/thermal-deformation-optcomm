@@ -100,8 +100,8 @@ python -m src.femap_deformation.plot_stt_lct_relative_deformation `
 
 を使う。
 
-出力先: `results/femap_deformation/{case_id}/`  
-（遠視野 LOS 予算図は `results/femap_deformation/{case_id}_far_field_los_angle_budget.png`）
+出力先: `results/femap_deformation/hand/{case_id}/`  
+（遠視野 LOS 予算図は `results/femap_deformation/hand/figures/{case_id}_far_field_los_angle_budget.png`）
 
 ## 3. LCT 配置代理の far-field LOS
 
@@ -121,7 +121,7 @@ python -m src.femap_deformation.plot_lct_face_proxy_los `
 出力:
 
 ```text
-results/femap_deformation/lct_face_proxy/
+results/femap_deformation/comparisons/lct_face_proxy/
   summary.csv                       # 全ケース横断（再実行分はマージ更新）
   summary_heatmap_rms_mag.png       # --heatmap
   {case_id}/

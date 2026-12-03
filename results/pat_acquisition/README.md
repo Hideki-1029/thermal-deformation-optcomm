@@ -27,7 +27,7 @@ pat_acquisition/
 ## データ依存
 
 ```text
-results/femap_deformation/*/los_angles.csv
+results/femap_deformation/hand/*/los_angles.csv
         │
         ├──► femap_los_truth
         │      (runners/run_femap_los_truth.py)

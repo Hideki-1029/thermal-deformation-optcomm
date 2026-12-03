@@ -44,7 +44,7 @@ from pat_acquisition_simulator import (  # noqa: E402
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_INPUT_GLOB = "results/femap_deformation/*/los_angles.csv"
+DEFAULT_INPUT_GLOB = "results/femap_deformation/hand/*/los_angles.csv"
 DEFAULT_TRUTH_OUTPUT_DIR = REPO_ROOT / "results" / "pat_acquisition" / "femap_los_truth"
 DEFAULT_FOURIER_OUTPUT_DIR = (
     REPO_ROOT / "results" / "pat_acquisition" / "fourier_los_model"

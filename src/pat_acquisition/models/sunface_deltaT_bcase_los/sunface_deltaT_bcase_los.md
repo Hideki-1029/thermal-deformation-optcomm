@@ -415,7 +415,7 @@ Level-2 の `b0_*`, `c_*` 自体は、各ケースの `b_emp` を目的変数に
 ## 8. 再現手順・成果物
 
 ```powershell
-# 前提: lightweight_dataset 構築済み（LOS は results/femap_deformation/{case_id}/los_angles.csv）
+# 前提: lightweight_dataset 構築済み（LOS は results/femap_deformation/hand/{case_id}/los_angles.csv）
 python scripts/build_lightweight_dataset.py
 
 python "src/pat_acquisition/models/sunface_deltaT_bcase_los/validate.py" --cases 4-6,8-25

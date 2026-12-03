@@ -187,7 +187,7 @@ Fourier / 旧 `sunface_los` 3 特徴は本文の主役にしない（必要な�
 
 | ID | 図 | 中身 | 既存の当たり |
 |----|-----|------|--------------|
-| **P1** | 熱 LOS 時系列 | 代表 1 ケースで数百 µrad の時変 | `results/femap_deformation/*_far_field_los_angle_budget.png`（例: case04） |
+| **P1** | 熱 LOS 時系列 | 代表 1 ケースで数百 µrad の時変 | `results/femap_deformation/hand/figures/*_far_field_los_angle_budget.png`（例: case04） |
 | **P2** | 真値 vs 階層予測 | `b_pred + a_shared·ΔT` の当てはまり | `sunface_deltaT_bcase_los_model/timeseries/case08_bcase_true_vs_pred.png` 等 |
 | **P3** | **横断性の本命図** | 面ごとの `a` 安定性、および `b_emp` vs `b_pred` | `bcase_a_emp_by_sunface.png`, `bcase_b_emp_vs_b_pred.png` |
 | **P4** | PAT 比較 | no / static / bcase / truth の捕捉時間 | `sunface_deltaT_bcase_los_model/pat/pat_model_comparison.png` |

@@ -197,8 +197,8 @@ inputs/
   data_symbols_TD/{td_case_set_name}.xlsx
 
 results/
-  femap_deformation/{td_case_set_name}_far_field_los_angle_budget.png
-  femap_deformation/{td_case_set_name}/
+  femap_deformation/hand/figures/{td_case_set_name}_far_field_los_angle_budget.png
+  femap_deformation/hand/{td_case_set_name}/
     los_angles.csv
     stt_lct_plane_sketch.png
 ```

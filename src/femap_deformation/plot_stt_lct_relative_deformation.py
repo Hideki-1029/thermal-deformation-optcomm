@@ -15,10 +15,11 @@ from src.thermal_desktop.case_selection import case_number_from_name, parse_case
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parents[1]
+RESULT_ROOT = REPO_ROOT / "results" / "femap_deformation"
 DEFAULT_INPUT_DIR = REPO_ROOT / "inputs" / "data_femap_deformation"
 DEFAULT_INPUT = DEFAULT_INPUT_DIR / "260629_1505_translation_rotation.xlsx"
 DEFAULT_CONFIG = DEFAULT_INPUT_DIR / "stt_lct_node_config.json"
-DEFAULT_OUTPUT_DIR = REPO_ROOT / "results" / "femap_deformation"
+DEFAULT_OUTPUT_DIR = RESULT_ROOT / "hand"
 DEFAULT_FEMAP_MODEL_ROOT = Path("C:/Users/Hide/Femap/research_model")
 DEFAULT_CASE_MATRIX = REPO_ROOT / "cases" / "case_matrix.xlsx"
 DEFAULT_TEMPERATURE_PROBE_SET_FILE = REPO_ROOT / "cases" / "temperature_probe_sets.yaml"
@@ -1232,9 +1233,9 @@ def run_one_case(args, input_path: Path) -> None:
     output_csv = detail_output_dir / "los_angles.csv"
     output_overview_png = detail_output_dir / "stt_lct_motion_overview.png"
     output_global_budget_png = detail_output_dir / "global_los_angle_budget.png"
-    output_far_field_budget_png = (
-        args.output_dir / f"{stem}_far_field_los_angle_budget.png"
-    )
+    figures_dir = args.output_dir / "figures"
+    figures_dir.mkdir(parents=True, exist_ok=True)
+    output_far_field_budget_png = figures_dir / f"{stem}_far_field_los_angle_budget.png"
     output_stt_budget_png = detail_output_dir / "stt_relative_los_angle_budget.png"
     output_comparison_png = detail_output_dir / "los_definition_comparison.png"
     output_plane_png = detail_output_dir / "stt_lct_plane_sketch.png"

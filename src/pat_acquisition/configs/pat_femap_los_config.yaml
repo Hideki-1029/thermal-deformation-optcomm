@@ -2,7 +2,7 @@
 # 単位がある値は、キー名の末尾に単位を書いている。
 
 input:
-  input_glob: results/femap_deformation/*/los_angles.csv
+  input_glob: results/femap_deformation/hand/*/los_angles.csv
   # Ideal / baseline (no lightweight prediction): no_correction, thermal_truth_*
   truth_output_dir: results/pat_acquisition/femap_los_truth
   # Fourier / static-bias lightweight model PAT evaluation

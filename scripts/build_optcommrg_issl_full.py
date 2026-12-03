@@ -211,7 +211,7 @@ def build() -> Presentation:
 
     # 10 LOS
     s = prs.slides[9]; reset_content(s, "PAT入力には STT基準で見たLCT光軸の相対回転を用いる", "Thermo-structural analysis", 10)
-    add_picture_fit(s, ROOT / "results/femap_deformation/15_LTAN06_800km_1213COLD_MY_STTLCT_HEAT_MY_0p5/los_definition_comparison.png", 1.1, 3.05, 15.2, 9.0)
+    add_picture_fit(s, ROOT / "results/femap_deformation/hand/15_LTAN06_800km_1213COLD_MY_STTLCT_HEAT_MY_0p5/los_definition_comparison.png", 1.1, 3.05, 15.2, 9.0)
     add_box(s, 17.0, 3.05, 8.2, 9.0, fill=PALE, line=SKY, rounded=True)
     add_text(s, "採用：far_field_los", 17.4, 3.55, 7.4, 0.65, size=28, color=BLUE, bold=True, align=PP_ALIGN.CENTER)
     add_bullets(s, ["LCT光軸回転 − STT姿勢基準回転", "遠方通信のscan centerへ直接寄与", "代表点間並進のcenterline tiltは加えない", "stt_relative_losは診断用"], 17.5, 4.8, 7.0, 4.7, size=24)
@@ -230,7 +230,7 @@ def build() -> Presentation:
     # 12 structural
     s = prs.slides[11]; reset_content(s, "簡略shellモデルを軽量モデル評価用の高忠実度参照とする", "Thermo-structural analysis", 12)
     add_table(s, ["Structural parameter", "Value"], [("Material", "Aluminum 5052"), ("Young's modulus", "70.327 GPa"), ("Poisson ratio", "0.33"), ("CTE", "2.376×10⁻⁵ /°C"), ("Density", "2685 kg/m³"), ("Reference temperature", "23.9°C"), ("Constraint", "small region near STT")], 1.25, 3.05, 11.9, 8.5, widths=[5.1, 6.8], font_size=22, accent_col=1)
-    add_picture_fit(s, ROOT / "results/femap_deformation/15_LTAN06_800km_1213COLD_MY_STTLCT_HEAT_MY_0p5/stt_lct_motion_overview.png", 13.8, 3.05, 11.4, 8.5)
+    add_picture_fit(s, ROOT / "results/femap_deformation/hand/15_LTAN06_800km_1213COLD_MY_STTLCT_HEAT_MY_0p5/stt_lct_motion_overview.png", 13.8, 3.05, 11.4, 8.5)
     add_text(s, "TD mapper温度 → 各時刻の熱荷重 → STT/LCT基準面の変位・回転", 3.0, 12.0, 20.6, 0.65, size=27, color=NAVY, bold=True, align=PP_ALIGN.CENTER)
     add_notes(s, "実機詳細モデルではない。構造・拘束条件依存性が残る点を明示する。")
 
@@ -260,8 +260,8 @@ def build() -> Presentation:
 
     # 16 representative
     s = prs.slides[15]; reset_content(s, "代表ケースでは面間温度差と熱LOSが同じ軌道周期で変動する", "Thermo-structural results", 16)
-    add_picture_fit(s, ROOT / "results/femap_deformation/04_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5/default_surface_9points_temperature_overview.png", 1.1, 3.0, 11.8, 8.6)
-    add_picture_fit(s, ROOT / "results/femap_deformation/04_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_far_field_los_angle_budget.png", 13.6, 3.0, 11.8, 8.6)
+    add_picture_fit(s, ROOT / "results/femap_deformation/hand/04_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5/default_surface_9points_temperature_overview.png", 1.1, 3.0, 11.8, 8.6)
+    add_picture_fit(s, ROOT / "results/femap_deformation/hand/figures/04_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_far_field_los_angle_budget.png", 13.6, 3.0, 11.8, 8.6)
     add_text(s, "Temperature", 4.1, 11.85, 5.8, 0.55, size=23, color=BLUE, bold=True, align=PP_ALIGN.CENTER)
     add_text(s, "Far-field LOS", 16.6, 11.85, 5.8, 0.55, size=23, color=GREEN, bold=True, align=PP_ALIGN.CENTER)
     add_notes(s, "case04。太陽面と反対面の温度差が支配軸LOSを説明できそうだと分かった。")
@@ -488,7 +488,7 @@ def build() -> Presentation:
     for ai, (title, rows) in enumerate(appendix, 1):
         s = new_content(prs, title, "Appendix", page=f"A{ai}")
         if title == "LOS定義の比較":
-            add_picture_fit(s, ROOT / "results/femap_deformation/15_LTAN06_800km_1213COLD_MY_STTLCT_HEAT_MY_0p5/los_definition_comparison.png", 1.2, 3.0, 24.0, 9.2)
+            add_picture_fit(s, ROOT / "results/femap_deformation/hand/15_LTAN06_800km_1213COLD_MY_STTLCT_HEAT_MY_0p5/los_definition_comparison.png", 1.2, 3.0, 24.0, 9.2)
         elif title == "モデルの難しいケース":
             for j, name in enumerate(["case11_bcase_true_vs_pred.png", "case22_bcase_true_vs_pred.png", "case25_bcase_true_vs_pred.png"]):
                 add_picture_fit(s, ROOT / "results/pat_acquisition/sunface_deltaT_bcase_los_model/timeseries" / name, 0.8 + 8.45*j, 3.1, 7.9, 7.3)

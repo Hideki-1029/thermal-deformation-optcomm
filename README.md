@@ -55,7 +55,7 @@ curl -L -o data\orbit\tle\tle_2026.parquet "https://huggingface.co/datasets/juli
 
 | 出力 | スクリプト | 再現に必要なもの |
 |------|-----------|-----------------|
-| `results/femap_deformation/*/los_angles.csv` | `src/thermal_deformation/plot_stt_lct_relative_deformation.py` | `inputs/data_femap_deformation/*.xlsx`（git 管理） |
+| `results/femap_deformation/hand/*/los_angles.csv` | `src/thermal_deformation/plot_stt_lct_relative_deformation.py` | `inputs/data_femap_deformation/*.xlsx`（git 管理） |
 | `results/orbit/sentinel1_tle_vs_pod/*` | `src/orbit/run_orbit_prediction_error.py` | `data/orbit/tle/tle_2026.parquet` ＋ `data/orbit/sentinel1/*.EOF`（実行時に自動取得） |
 | `results/pat_acquisition/femap_los_truth/*` と `fourier_los_model/*` | `src/pat_acquisition/runners/run_femap_los_truth.py` と `models/fourier_los/run_pat.py` | 上の2つ、または git 上の既存 CSV |
 | 温度プローブ図（`panel_*_temperature_probe.csv` 等） | 同上（オプション） | Femap 側 `mapper_from_TD`（リポジトリ外、下記） |
@@ -63,7 +63,7 @@ curl -L -o data\orbit\tle\tle_2026.parquet "https://huggingface.co/datasets/juli
 依存関係は次の通り。
 
 ```text
-inputs/data_femap_deformation/*.xlsx  ──→  results/femap_deformation/*/los_angles.csv
+inputs/data_femap_deformation/*.xlsx  ──→  results/femap_deformation/hand/*/los_angles.csv
                                                     │
 data/orbit/tle/tle_2026.parquet        ──→  results/orbit/sentinel1_tle_vs_pod/*
 data/orbit/sentinel1/*.EOF (自動DL)    ──→         │

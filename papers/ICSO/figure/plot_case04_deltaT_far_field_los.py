@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[3]
-CASE = ROOT / "results" / "femap_deformation" / "04_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5"
+CASE = ROOT / "results" / "femap_deformation" / "hand" / "04_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5"
 OUT = Path(__file__).resolve().parent / "case04_deltaT_far_field_los_y.png"
 
 BLUE = "#1B74AA"

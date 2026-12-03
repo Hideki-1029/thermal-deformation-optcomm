@@ -487,7 +487,7 @@ def main(argv: list[str] | None = None) -> int:
         DEFAULT_SINDA.parent / f"{args.case}.out"
     )
     hand_los = args.hand_los or (
-        REPO_ROOT / "results" / "femap_deformation" / args.case / "los_angles.csv"
+        REPO_ROOT / "results" / "femap_deformation" / "hand" / args.case / "los_angles.csv"
     )
     summary = run_case(
         sinda_out=sinda_out,

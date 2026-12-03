@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[3]
-FEMAP = ROOT / "results" / "femap_deformation"
+FEMAP = ROOT / "results" / "femap_deformation" / "hand"
 OUT = Path(__file__).resolve().parent / "my_cases_04_13_14_15_far_field_los_y.png"
 
 # Drawn back to front so each near-duplicate pair stays visible.

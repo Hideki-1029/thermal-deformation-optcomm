@@ -13,7 +13,7 @@ DEFAULT_CASE_ID = "06_LTAN06_800km_1213COLD_PX_STTLCT_HEAT_PX_0p5"
 DEFAULT_MAPPER_DIR = (
     Path("C:/Users/Hide/Femap/research_model") / DEFAULT_CASE_ID / "mapper_from_TD"
 )
-DEFAULT_OUTPUT_DIR = REPO_ROOT / "results" / "femap_deformation" / DEFAULT_CASE_ID
+DEFAULT_OUTPUT_DIR = REPO_ROOT / "results" / "femap_deformation" / "hand" / DEFAULT_CASE_ID
 DEFAULT_PROBE_SET_FILE = REPO_ROOT / "cases" / "temperature_probe_sets.yaml"
 
 GRID_ROW_RE = re.compile(

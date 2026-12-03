@@ -309,8 +309,8 @@ def main() -> None:
         # Spreadsheet rows use case_model (baseline_bus). --model-id is the
         # results namespace and can differ from that label.
         case_label = loaded.case_model
-    if args.model_id and args.femap_result_dir == DEFAULT_FEMAP_RESULT_DIR:
-        args.femap_result_dir = DEFAULT_FEMAP_RESULT_DIR / args.model_id
+    if args.femap_result_dir == DEFAULT_FEMAP_RESULT_DIR:
+        args.femap_result_dir = DEFAULT_FEMAP_RESULT_DIR / (args.model_id or "hand")
     if args.model_id and args.output_dir == DEFAULT_OUTPUT_DIR:
         args.output_dir = DEFAULT_OUTPUT_DIR / args.model_id
     case_matrix = pd.read_excel(args.case_matrix, sheet_name=args.case_matrix_sheet)

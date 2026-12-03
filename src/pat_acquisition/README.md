@@ -56,7 +56,7 @@ python scripts/build_lightweight_dataset.py
 
 → `results/pat_acquisition/lightweight_dataset/`
 
-Femap 結果（`results/femap_deformation/*/los_angles.csv` と温度 CSV）・ケース行列・軌道カタログ・TD 日照シンボルをマージする。Femap ケースを追加・更新したあとも再実行する。
+Femap 結果（`results/femap_deformation/hand/*/los_angles.csv` と温度 CSV）・ケース行列・軌道カタログ・TD 日照シンボルをマージする。Femap ケースを追加・更新したあとも再実行する。
 
 真値ベースラインと Fourier モデルは `los_angles.csv` を直接読むため、このステップは不要。
 
@@ -201,7 +201,7 @@ python "src/pat_acquisition/run_pat_with_femap_los.py"
 ## 入力
 
 ```text
-results/femap_deformation/*/los_angles.csv
+results/femap_deformation/hand/*/los_angles.csv
 ```
 
 各 `los_angles.csv` の `far_field_los_angle_x_urad` と

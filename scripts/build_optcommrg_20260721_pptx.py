@@ -433,7 +433,7 @@ def build_deck() -> Presentation:
 
     # 8
     s = new_slide(prs, "PAT入力には STT基準で見たLCT光軸の相対回転を用いる", "Thermo-structural analysis")
-    img = ROOT / "results/femap_deformation/15_LTAN06_800km_1213COLD_MY_STTLCT_HEAT_MY_0p5/los_definition_comparison.png"
+    img = ROOT / "results/femap_deformation/hand/15_LTAN06_800km_1213COLD_MY_STTLCT_HEAT_MY_0p5/los_definition_comparison.png"
     add_picture_fit(s, img, 1.3, 3.0, 14.0, 8.8)
     add_box(s, 16.0, 3.0, 9.1, 8.8, fill=LIGHT, line=GRID)
     add_text(s, "採用：far_field_los", 16.5, 3.5, 8.1, 0.8, size=30, color=TEAL, bold=True, align=PP_ALIGN.CENTER)
@@ -460,7 +460,7 @@ def build_deck() -> Presentation:
     s = new_slide(prs, "Femap構造解析条件：簡略shellモデルを高忠実度参照として用いる", "Thermo-structural analysis")
     rows = [("Material", "Aluminum 5052 Annealed Wrought"), ("Young's modulus", "70.327 GPa"), ("Poisson ratio", "0.33"), ("CTE", "2.376×10⁻⁵ /°C"), ("Density", "2685 kg/m³"), ("Reference temperature", "23.9 °C"), ("Constraint", "small region near STT reference")]
     add_table(s, ["Structural parameter", "Value"], rows, 1.4, 3.0, 11.5, 8.7, widths=[5.2, 6.3], font_size=23)
-    img = ROOT / "results/femap_deformation/15_LTAN06_800km_1213COLD_MY_STTLCT_HEAT_MY_0p5/stt_lct_motion_overview.png"
+    img = ROOT / "results/femap_deformation/hand/15_LTAN06_800km_1213COLD_MY_STTLCT_HEAT_MY_0p5/stt_lct_motion_overview.png"
     add_picture_fit(s, img, 13.7, 3.0, 11.5, 8.7)
     add_text(s, "TD mapper温度 → 各時刻の熱荷重 → STT/LCT基準面の変位・回転", 3.5, 12.3, 19.7, 0.8, size=29, color=NAVY, bold=True, align=PP_ALIGN.CENTER)
     add_notes(s, "高忠実度という言葉は相対的。実機詳細構造ではなく、熱変形メカニズムと軽量モデル評価の参照となる簡略shellモデル。拘束条件依存性も残る。")
@@ -497,8 +497,8 @@ def build_deck() -> Presentation:
 
     # 14
     s = new_slide(prs, "代表ケース：面間温度差と熱LOSが同じ軌道周期で変動", "Thermo-structural results")
-    img1 = ROOT / "results/femap_deformation/04_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5/default_surface_9points_temperature_overview.png"
-    img2 = ROOT / "results/femap_deformation/04_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_far_field_los_angle_budget.png"
+    img1 = ROOT / "results/femap_deformation/hand/04_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5/default_surface_9points_temperature_overview.png"
+    img2 = ROOT / "results/femap_deformation/hand/figures/04_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_far_field_los_angle_budget.png"
     add_picture_fit(s, img1, 1.25, 3.0, 11.9, 8.3)
     add_picture_fit(s, img2, 13.5, 3.0, 11.9, 8.3)
     add_label(s, "Temperature", 4.6, 11.55, 4.8, BLUE)
@@ -770,7 +770,7 @@ def build_deck() -> Presentation:
                 ("25", "MY", "LTAN18 / 693 km"),
             ], 1.5, 3.0, 23.5, 8.0, widths=[4.0, 3.0, 16.5], font_size=24, accent_col=2)
         elif title == "LOS定義の比較":
-            add_picture_fit(s, ROOT / "results/femap_deformation/15_LTAN06_800km_1213COLD_MY_STTLCT_HEAT_MY_0p5/los_definition_comparison.png", 1.4, 3.0, 23.8, 9.3)
+            add_picture_fit(s, ROOT / "results/femap_deformation/hand/15_LTAN06_800km_1213COLD_MY_STTLCT_HEAT_MY_0p5/los_definition_comparison.png", 1.4, 3.0, 23.8, 9.3)
         elif title == "モデルの難しいケース":
             paths = [
                 ROOT / "results/pat_acquisition/sunface_deltaT_bcase_los_model/timeseries/case11_bcase_true_vs_pred.png",
