@@ -18,11 +18,11 @@ from src.thermal_desktop.opentd_runtime import load_opentd
 from ..paths import DEFAULT_TD_DWG
 from ..run_context import REGISTRY_DIR, plan_reference_write, run_manifest, write_manifest
 from .readback import check_thermal_contents, read_thermal_snapshot
+from ..joints import ThermalSurface, plan_thermal
 from ..spec import (
     BusSpec,
     ComponentSpec,
     OpticalSpec,
-    PanelSpec,
     SymbolSpec,
     ThermoMaterialSpec,
     component_panel_gap_m,
@@ -76,11 +76,14 @@ def build_thermal(
         for layer in spec.layers:
             _layer(td, layer)
         _ensure_analysis_group(td, spec.analysis_group)
-        print(f"  panels: {len(spec.panels)}", flush=True)
-        for panel in spec.panels:
-            print(f"  rectangle {panel.name}", flush=True)
-            _submodel(td, panel.name)
-            created[panel.name] = _rectangle(td, opentd, spec, panel, material_name, optical_names)
+        plan = plan_thermal(spec)
+        print(f"  panels: {len(spec.panels)} surfaces: {len(plan.surfaces)}", flush=True)
+        for surface in plan.surfaces:
+            print(f"  rectangle {surface.name}", flush=True)
+            _submodel(td, surface.name)
+            created[surface.name] = _rectangle(
+                td, opentd, spec, surface, material_name, optical_names
+            )
         for component in spec.components:
             print(f"  component {component.name}", flush=True)
             _submodel(td, component.name)
@@ -92,20 +95,20 @@ def build_thermal(
                 optical_names[component.optical],
                 spec.initial_temp_c,
             )
-        for edge in spec.edge_contactors:
+        for contact in plan.contactors:
             _contactor(
                 td,
                 opentd,
-                from_items=[created[edge.source]],
-                to_items=[created[name] for name in edge.targets],
-                value=spec.edge_conductance_w_per_k,
-                expression=spec.edge_conductance_symbol,
+                from_items=[created[contact.source]],
+                to_items=[created[name] for name in contact.targets],
+                value=contact.conductance_w_per_k,
+                expression=contact.conductance_symbol,
                 layer=spec.shell_layer,
-                cond_submodel=edge.cond_submodel,
+                cond_submodel=contact.cond_submodel,
                 use_face=False,
                 tol_m=spec.contactor_tol_m,
                 divisions=spec.contact_divisions,
-                from_marker=edge.from_marker,
+                from_marker=contact.from_marker,
             )
         panels = {panel.name: panel for panel in spec.panels}
         for component in spec.components:
@@ -114,11 +117,12 @@ def build_thermal(
                 raise ValueError(
                     f"{component.name} crosses {component.panel}; face contact needs a gap"
                 )
+            panel_faces = [created[surface.name] for surface in plan.surfaces if surface.panel == component.panel]
             _contactor(
                 td,
                 opentd,
                 from_items=[created[component.name]],
-                to_items=[created[component.panel]],
+                to_items=panel_faces,
                 value=component.conductance_w_per_k,
                 expression=component.conductance_symbol,
                 layer=spec.component_link_layer,
@@ -351,23 +355,23 @@ def _rectangle(
     td: Any,
     opentd: Any,
     spec: BusSpec,
-    panel: PanelSpec,
+    surface: ThermalSurface,
     material_name: str,
     optical_names: dict[str, str],
 ) -> Any:
     rect = td.CreateRectangle()
-    _assign_dimension(rect, "XMax", panel.size_x_m, panel.size_x_symbol)
-    _assign_dimension(rect, "YMax", panel.size_y_m, panel.size_y_symbol)
-    _place(opentd, rect, panel.origin.as_tuple(), panel.x_dir.as_tuple(), panel.y_dir.as_tuple())
-    rect.TopStartSubmodel = opentd.SubmodelNameData(panel.name)
-    rect.BotStartSubmodel = opentd.SubmodelNameData(panel.name)
+    _assign_dimension(rect, "XMax", surface.size_x_m, surface.size_x_symbol)
+    _assign_dimension(rect, "YMax", surface.size_y_m, surface.size_y_symbol)
+    _place(opentd, rect, surface.origin, surface.x_dir, surface.y_dir)
+    rect.TopStartSubmodel = opentd.SubmodelNameData(surface.name)
+    rect.BotStartSubmodel = opentd.SubmodelNameData(surface.name)
     rect.TopStartId = 1
     rect.BotStartId = 1
     rect.TopMaterial = material_name
     rect.BotMaterial = material_name
-    rect.CondSubmodel = opentd.SubmodelNameData(panel.name)
-    rect.TopOpticalProp = optical_names[panel.outside_optical]
-    rect.BotOpticalProp = optical_names[spec.inside_optical]
+    rect.CondSubmodel = opentd.SubmodelNameData(surface.name)
+    rect.TopOpticalProp = optical_names[surface.top_optical]
+    rect.BotOpticalProp = optical_names[surface.bot_optical]
     _assign_dimension(rect, "TopThickness", spec.thickness_m, None)
     for name in ("BreakdownU", "BreakdownV"):
         breakdown = getattr(rect, name)
@@ -418,7 +422,7 @@ def _contactor(
     from_items: list[Any],
     to_items: list[Any],
     value: float,
-    expression: str,
+    expression: str | None,
     layer: str,
     cond_submodel: str,
     absolute: bool = False,

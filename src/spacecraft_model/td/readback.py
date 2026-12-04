@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ..joints import plan_thermal
 from ..spec import BusSpec
 
 
@@ -37,9 +38,9 @@ def check_thermal_contents(
         cond = f"COND_{component.name}_PANEL"
         if cond not in contactors:
             errors.append(f"missing contactor {cond}")
-    for edge in spec.edge_contactors:
-        if edge.cond_submodel not in contactors:
-            errors.append(f"missing edge contactor {edge.cond_submodel}")
+    for contact in plan_thermal(spec).contactors:
+        if contact.cond_submodel not in contactors:
+            errors.append(f"missing edge contactor {contact.cond_submodel}")
     temps = [float(item) for item in snapshot.get("diffusion_temps_c", [])]
     if not temps:
         if require_nodes:

@@ -43,6 +43,7 @@ class PanelSpec:
     size_x_symbol: str
     size_y_symbol: str
     outside_optical: str
+    internal: bool = False
 
 
 @dataclass(frozen=True)
@@ -137,6 +138,7 @@ class BusSpec:
     structural_dir: Path
     divisions: int
     structural_divisions: int
+    structural_divisions_internal: int
     node_positions: str
     thickness_m: float
     initial_temp_c: float
@@ -222,6 +224,12 @@ def _parse(raw: dict[str, Any], source: Path) -> BusSpec:
         structural_dir=Path(outputs["structural_dir"]),
         divisions=int(shell["divisions"]),
         structural_divisions=int(shell.get("structural_divisions", shell["divisions"])),
+        structural_divisions_internal=int(
+            shell.get(
+                "structural_divisions_internal",
+                shell.get("structural_divisions", shell["divisions"]),
+            )
+        ),
         node_positions=str(shell["node_positions"]),
         thickness_m=float(shell["thickness_m"]),
         initial_temp_c=float(thermal["initial_temp_c"]),
@@ -368,6 +376,7 @@ def _panel(entry: dict[str, Any]) -> PanelSpec:
         size_x_symbol=str(entry["size_x_symbol"]),
         size_y_symbol=str(entry["size_y_symbol"]),
         outside_optical=str(entry["outside_optical"]),
+        internal=bool(entry.get("internal", False)),
     )
 
 
