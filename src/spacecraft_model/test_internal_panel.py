@@ -77,6 +77,29 @@ def _shell_components(mesh) -> int:
     return len({find(node) for node in nodes})
 
 
+def test_thermal_submodel_names_fit_the_desktop_limit():
+    spec = load_spec("inputs/spacecraft_models/internal_z.yaml")
+    plan = plan_thermal(spec)
+    names = [surface.name for surface in plan.surfaces]
+    names.extend(contact.cond_submodel for contact in plan.contactors)
+    assert names
+    assert max(len(name) for name in names) <= 32
+    assert all(name == name.upper() for name in names)
+    assert any(name.startswith("TIE_") for name in names)
+    assert any(name.startswith("J_INT_") for name in names)
+    assert {
+        contact.cond_submodel: contact.from_marker
+        for contact in plan.contactors
+        if contact.cond_submodel.startswith("J_INT_")
+    } == {
+        "J_INT_U0_MX": 1,
+        "J_INT_U1_PX": 4,
+        "J_INT_V0_MY": 8,
+        "J_INT_V1_PY": 2,
+    }
+    assert {contact.from_marker for contact in plan.contactors if contact.cond_submodel.startswith("TIE_")} == {4}
+
+
 def test_baseline_grid_and_contactors_stay_unchanged():
     spec = load_spec()
     expected = [index / 57 for index in range(58)]

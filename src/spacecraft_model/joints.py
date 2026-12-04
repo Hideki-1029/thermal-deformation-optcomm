@@ -19,9 +19,14 @@ from .spec import BusSpec, PanelSpec
 
 STUDENT_NODE_LIMIT = 32000
 CONTINUITY_W_PER_M_K = 1.0e6
+_TD_SUBMODEL_LIMIT = 32
 _PLANE_M = 1.0e-6
 _PARAM = 1.0e-5
-_EDGE_BIT = {"u0": 1, "v0": 2, "u1": 4, "v1": 8}
+# Thermal Desktop labels, not a u-then-v sequence. Marker 1 is Along Y at
+# X=0 and 4 is Along Y at Xmax. Marker 8 is Along X at Y=0 and 2 is Along X
+# at Ymax. Marker 10 sets both Y edges, so the outer-box contactors never
+# separate 2 from 8.
+_EDGE_BIT = {"u0": 1, "v0": 8, "u1": 4, "v1": 2}
 _EDGES = ("u0", "u1", "v0", "v1")
 
 
@@ -138,6 +143,12 @@ def plan_thermal(spec: BusSpec) -> ThermalPlan:
     names = [item.cond_submodel for item in contactors]
     if len(names) != len(set(names)):
         raise ValueError(f"contactor submodels are repeated: {names}")
+    for name in [surface.name for surface in surfaces] + names:
+        if len(name) > _TD_SUBMODEL_LIMIT:
+            raise ValueError(
+                f"Thermal Desktop submodel {name} is {len(name)} characters; "
+                f"the limit is {_TD_SUBMODEL_LIMIT}"
+            )
     return ThermalPlan(surfaces, contactors)
 
 
@@ -374,18 +385,28 @@ def _listed_contactors(
         if not pieces:
             raise ValueError(f"{edge.source} lost the edges selected by marker {edge.from_marker}")
         for index, (surface, marker) in enumerate(pieces):
-            suffix = "" if len(pieces) == 1 else f"__{surface.name}"
             found.append(
                 ThermalContactor(
                     surface.name,
                     targets,
                     marker,
-                    edge.cond_submodel if index == 0 else f"{edge.cond_submodel}{suffix}",
+                    edge.cond_submodel if index == 0 else f"{edge.cond_submodel}_{index}",
                     spec.edge_conductance_w_per_k,
                     spec.edge_conductance_symbol,
                 )
             )
     return found
+
+
+def _tag(panel: str) -> str:
+    return panel.removeprefix("PANEL_") or panel
+
+
+def _piece_tag(surface: ThermalSurface) -> str:
+    prefix = f"{surface.panel}__"
+    if not surface.name.startswith(prefix):
+        return "0_0"
+    return surface.name[len(prefix) :]
 
 
 def _continuity_contactors(surfaces: tuple[ThermalSurface, ...]) -> list[ThermalContactor]:
@@ -406,7 +427,7 @@ def _continuity_contactors(surfaces: tuple[ThermalSurface, ...]) -> list[Thermal
                         source.name,
                         (target,),
                         marker,
-                        f"COND_TIE_{source.name}_{target}",
+                        f"TIE_{_tag(panel)}_{_piece_tag(source)}_{_piece_tag(right if source is left else left)}".upper(),
                         CONTINUITY_W_PER_M_K,
                         None,
                     )
@@ -443,14 +464,16 @@ def _joint_contactors(
         if not sources or not targets:
             raise ValueError(f"{joint.stem} {joint.stem_edge} has no thermal edge on {joint.receiver}")
         marker = _EDGE_BIT[joint.stem_edge]
-        for source in sources:
-            suffix = "" if len(sources) == 1 else f"__{source.name}"
+        for index, source in enumerate(sources):
+            name = f"J_{_tag(joint.stem)}_{joint.stem_edge}_{_tag(joint.receiver)}".upper()
+            if len(sources) > 1:
+                name = f"{name}_{index}"
             found.append(
                 ThermalContactor(
                     source.name,
                     tuple(piece.name for piece in targets),
                     marker,
-                    f"COND_J_{joint.stem}_{joint.stem_edge}_{joint.receiver}{suffix}",
+                    name,
                     spec.edge_conductance_w_per_k,
                     spec.edge_conductance_symbol,
                 )

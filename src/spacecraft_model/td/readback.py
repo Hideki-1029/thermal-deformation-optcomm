@@ -28,7 +28,7 @@ def check_thermal_contents(
     errors: list[str] = []
     solids = {_text(item) for item in snapshot.get("solids", [])}
     heats = [_text(item) for item in snapshot.get("heat_expressions", [])]
-    contactors = {_text(item) for item in snapshot.get("contactor_submodels", [])}
+    contactors = {_text(item).casefold() for item in snapshot.get("contactor_submodels", [])}
     for component in spec.components:
         if component.name not in solids:
             errors.append(f"missing solid {component.name}")
@@ -36,10 +36,10 @@ def check_thermal_contents(
         if not any(heat in item for item in heats):
             errors.append(f"missing heat symbol {heat}")
         cond = f"COND_{component.name}_PANEL"
-        if cond not in contactors:
+        if cond.casefold() not in contactors:
             errors.append(f"missing contactor {cond}")
     for contact in plan_thermal(spec).contactors:
-        if contact.cond_submodel not in contactors:
+        if contact.cond_submodel.casefold() not in contactors:
             errors.append(f"missing edge contactor {contact.cond_submodel}")
     temps = [float(item) for item in snapshot.get("diffusion_temps_c", [])]
     if not temps:
