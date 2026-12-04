@@ -2,9 +2,9 @@
 
 Each structural node is placed in the panel frames already stored in the spec.
 Temperature comes from bilinear interpolation of that face's 5×5 EDGE nodes.
-A node that lies on more than one face, such as a shared edge or corner, gets
-the average of those faces. LCT and STT reference nodes are off the panels and
-take the component node temperature.
+A node on a shared outer edge or corner gets the average of those faces.
+A node that also lies on an internal panel uses the internal panel only.
+LCT and STT reference nodes are off the panels and take the component temperature.
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ import re
 from pathlib import Path
 
 from ..geometry import ModelMesh
+from ..joints import ThermalSurface, plan_thermal
 from ..spec import BusSpec, PanelSpec
 
 _SUBMODEL = re.compile(r"SUBMODEL NAME\s*=\s*(\S+)")
@@ -101,6 +102,9 @@ def map_structural_temperatures(
     thermal: dict[tuple[str, int], float],
 ) -> dict[int, float]:
     """One temperature per structural node, in °C, for a single output time."""
+    panels = {panel.name: panel for panel in spec.panels}
+    internal = {panel.name for panel in spec.panels if panel.internal}
+    surfaces = plan_thermal(spec).surfaces
     los_names = {nid: name for name, nid in mesh.los_nodes.items()}
     mapped: dict[int, float] = {}
     for node in mesh.structural_nodes:
@@ -108,11 +112,18 @@ def map_structural_temperatures(
         if component is not None:
             mapped[node.nid] = thermal[(component, 1)]
             continue
-        samples = [
-            _bilinear(spec, panel, thermal, node.xyz)
-            for panel in spec.panels
-            if _on_panel(panel, node.xyz)
-        ]
+        outer: list[float] = []
+        inside: list[float] = []
+        for surface in surfaces:
+            panel = panels[surface.panel]
+            if not _on_surface(panel, surface, node.xyz):
+                continue
+            sample = _bilinear_surface(spec, panel, surface, thermal, node.xyz)
+            if surface.panel in internal:
+                inside.append(sample)
+            else:
+                outer.append(sample)
+        samples = inside or outer
         if not samples:
             raise ValueError(f"structural node {node.nid} at {node.xyz} is not on a panel")
         mapped[node.nid] = sum(samples) / len(samples)
@@ -122,8 +133,8 @@ def map_structural_temperatures(
 def render_temp_cards(samples: list[tuple[float, dict[int, float]]]) -> str:
     """Nastran TEMP* cards, one load set per output time, in the hand mapper layout."""
     lines = [
-        "$ Generated temperatures. Bilinear on each panel; shared nodes are averaged.",
-        "$ LCT and STT reference nodes use the component temperature.",
+        "$ Generated temperatures. Bilinear on each face. Shared outer nodes are averaged.",
+        "$ A node on an internal panel uses that panel. LCT and STT use the component temperature.",
     ]
     for sid, (time_s, temps) in enumerate(samples, start=1):
         lines.append(f"$ Time = {time_s}")
@@ -133,9 +144,26 @@ def render_temp_cards(samples: list[tuple[float, dict[int, float]]]) -> str:
     return "\n".join(lines)
 
 
-def _on_panel(panel: PanelSpec, xyz: tuple[float, float, float]) -> bool:
+def _on_surface(panel: PanelSpec, surface: ThermalSurface, xyz: tuple[float, float, float]) -> bool:
     u, v, distance = _panel_uv(panel, xyz)
-    return distance <= _ON_FACE_M and -1.0e-6 <= u <= 1.0 + 1.0e-6 and -1.0e-6 <= v <= 1.0 + 1.0e-6
+    return (
+        distance <= _ON_FACE_M
+        and surface.u0 - 1.0e-6 <= u <= surface.u1 + 1.0e-6
+        and surface.v0 - 1.0e-6 <= v <= surface.v1 + 1.0e-6
+    )
+
+
+def _bilinear_surface(
+    spec: BusSpec,
+    panel: PanelSpec,
+    surface: ThermalSurface,
+    thermal: dict[tuple[str, int], float],
+    xyz: tuple[float, float, float],
+) -> float:
+    u, v, _distance = _panel_uv(panel, xyz)
+    local_u = (u - surface.u0) / (surface.u1 - surface.u0)
+    local_v = (v - surface.v0) / (surface.v1 - surface.v0)
+    return _bilinear_ids(spec, surface.name, thermal, local_u, local_v)
 
 
 def _bilinear(
@@ -145,6 +173,16 @@ def _bilinear(
     xyz: tuple[float, float, float],
 ) -> float:
     u, v, _distance = _panel_uv(panel, xyz)
+    return _bilinear_ids(spec, panel.name, thermal, u, v)
+
+
+def _bilinear_ids(
+    spec: BusSpec,
+    submodel: str,
+    thermal: dict[tuple[str, int], float],
+    u: float,
+    v: float,
+) -> float:
     u = min(max(u, 0.0), 1.0)
     v = min(max(v, 0.0), 1.0)
     last = spec.divisions - 1
@@ -158,9 +196,9 @@ def _bilinear(
     def at(iu_index: int, iv_index: int) -> float:
         local_id = iv_index * spec.divisions + iu_index + 1
         try:
-            return thermal[(panel.name, local_id)]
+            return thermal[(submodel, local_id)]
         except KeyError as exc:
-            raise KeyError(f"{panel.name}.{local_id}") from exc
+            raise KeyError(f"{submodel}.{local_id}") from exc
 
     return (
         at(iu, iv) * (1.0 - tu) * (1.0 - tv)

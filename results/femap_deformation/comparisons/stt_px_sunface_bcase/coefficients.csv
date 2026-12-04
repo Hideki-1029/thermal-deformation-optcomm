@@ -1,0 +1,13 @@
+axis,feature,coef_urad
+dominant,b0_MX,2.5827518794031814
+dominant,b0_MY,-0.17064652018261792
+dominant,b0_PX,-10.005681898422278
+dominant,b0_PY,-36.69835725721037
+dominant,c_prop,-20.53789272236681
+dominant,c_pcdu,-1.3992440006916307
+non_dominant,b0_MX,-294.52571307302026
+non_dominant,b0_MY,0.3157969713067601
+non_dominant,b0_PX,-292.39907335921924
+non_dominant,b0_PY,-1.1340126141801399
+non_dominant,c_prop,-65.91854219654674
+non_dominant,c_pcdu,1.476140183240922

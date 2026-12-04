@@ -1,15 +1,18 @@
 """Thermal faces and the structural shell.
 
 Thermal divisions and structural divisions are separate. The shell welds
-nodes that land on the same point. Panel thermal nodes map to the nearest
-structural node on that face. LCT and STT use an RBE3 spider to a LOS node.
+nodes that land on the same point. An internal panel edge that lies on
+another face is welded along that whole line. Panel thermal nodes map to
+the nearest structural node on that face. LCT and STT use an RBE3 spider
+to a LOS node.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .spec import BusSpec, PanelSpec, Vec3
+from .joints import STUDENT_NODE_LIMIT, ThermalSurface, panel_point, plan_thermal, structural_parameters
+from .spec import BusSpec, PanelSpec
 
 
 @dataclass(frozen=True)
@@ -70,17 +73,20 @@ class ModelMesh:
 
 
 def build_mesh(spec: BusSpec) -> ModelMesh:
-    if spec.divisions < 2 or spec.structural_divisions < 2:
+    if spec.divisions < 2 or spec.structural_divisions < 2 or spec.structural_divisions_internal < 2:
         raise ValueError("divisions must be at least 2")
     panels = {panel.name: panel for panel in spec.panels}
+    plan = plan_thermal(spec)
+    parameters = structural_parameters(spec)
+    surface_panels = {surface.name: surface.panel for surface in plan.surfaces}
     thermal: list[ThermalNode] = []
-    for panel in spec.panels:
-        points = _panel_points(panel, spec.divisions)
+    for surface in plan.surfaces:
+        points = _surface_points(panels[surface.panel], surface, spec.divisions)
         for index, xyz in enumerate(points, start=1):
-            thermal.append(ThermalNode(panel.name, index, xyz, "panel"))
+            thermal.append(ThermalNode(surface.name, index, xyz, "panel"))
 
     struct_points = {
-        panel.name: _panel_points(panel, spec.structural_divisions) for panel in spec.panels
+        panel.name: _grid_points(panel, *parameters[panel.name]) for panel in spec.panels
     }
     merged: dict[tuple[float, float, float], int] = {}
     structural: list[StructuralNode] = []
@@ -96,16 +102,17 @@ def build_mesh(spec: BusSpec) -> ModelMesh:
         return nid
 
     quads: list[Quad] = []
-    n = spec.structural_divisions
     for panel in spec.panels:
         points = struct_points[panel.name]
+        nu = len(parameters[panel.name][0])
+        nv = len(parameters[panel.name][1])
         ids = [nid_for(xyz) for xyz in points]
-        for iv in range(n - 1):
-            for iu in range(n - 1):
-                a = ids[iv * n + iu]
-                b = ids[iv * n + iu + 1]
-                c = ids[(iv + 1) * n + iu + 1]
-                d = ids[(iv + 1) * n + iu]
+        for iv in range(nv - 1):
+            for iu in range(nu - 1):
+                a = ids[iv * nu + iu]
+                b = ids[iv * nu + iu + 1]
+                c = ids[(iv + 1) * nu + iu + 1]
+                d = ids[(iv + 1) * nu + iu]
                 quads.append(Quad(len(quads) + 1, (a, b, c, d)))
 
     panel_structural = {
@@ -173,12 +180,19 @@ def build_mesh(spec: BusSpec) -> ModelMesh:
             "y_m": node.xyz[1],
             "z_m": node.xyz[2],
             "structural_id": _mapped_structural_id(
-                node, los, component_panels, struct_points, panel_structural
+                node, los, component_panels, surface_panels, struct_points, panel_structural
             ),
             "role": node.role,
         }
         for node in thermal
     )
+    if len(structural) >= STUDENT_NODE_LIMIT:
+        raise ValueError(
+            f"structural mesh has {len(structural)} nodes, which reaches the Femap student "
+            f"limit of {STUDENT_NODE_LIMIT}. shell.structural_divisions is "
+            f"{spec.structural_divisions} and shell.structural_divisions_internal is "
+            f"{spec.structural_divisions_internal}."
+        )
     return ModelMesh(
         thermal_nodes=tuple(thermal),
         structural_nodes=tuple(structural),
@@ -195,40 +209,40 @@ def _mapped_structural_id(
     node: ThermalNode,
     los: dict[str, int],
     component_panels: dict[str, str],
+    surface_panels: dict[str, str],
     struct_points: dict[str, list[tuple[float, float, float]]],
     panel_structural: dict[str, list[int]],
 ) -> int:
     if node.role == "component" and node.submodel in los:
         return los[node.submodel]
-    panel = component_panels[node.submodel] if node.role == "component" else node.submodel
+    if node.role == "component":
+        panel = component_panels[node.submodel]
+    else:
+        panel = surface_panels[node.submodel]
     return _nearest(struct_points[panel], panel_structural[panel], node.xyz)
 
 
-def _panel_points(panel: PanelSpec, divisions: int) -> list[tuple[float, float, float]]:
+def _surface_points(panel: PanelSpec, surface: ThermalSurface, divisions: int) -> list[tuple[float, float, float]]:
     points: list[tuple[float, float, float]] = []
     last = divisions - 1
+    u0 = float(surface.u0)
+    v0 = float(surface.v0)
+    u_span = float(surface.u1) - u0
+    v_span = float(surface.v1) - v0
     for iv in range(divisions):
-        tv = iv / last
+        tv = v0 + (iv / last) * v_span
         for iu in range(divisions):
-            tu = iu / last
-            points.append(_place(panel.origin, panel.x_dir, panel.y_dir, panel.size_x_m, panel.size_y_m, tu, tv))
+            tu = u0 + (iu / last) * u_span
+            points.append(panel_point(panel, tu, tv))
     return points
 
 
-def _place(
-    origin: Vec3,
-    x_dir: Vec3,
-    y_dir: Vec3,
-    size_x: float,
-    size_y: float,
-    tu: float,
-    tv: float,
-) -> tuple[float, float, float]:
-    return (
-        origin.x + tu * size_x * x_dir.x + tv * size_y * y_dir.x,
-        origin.y + tu * size_x * x_dir.y + tv * size_y * y_dir.y,
-        origin.z + tu * size_x * x_dir.z + tv * size_y * y_dir.z,
-    )
+def _grid_points(
+    panel: PanelSpec,
+    u_values: list[float],
+    v_values: list[float],
+) -> list[tuple[float, float, float]]:
+    return [panel_point(panel, tu, tv) for tv in v_values for tu in u_values]
 
 
 def _nearest(

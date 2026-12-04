@@ -21,6 +21,9 @@ shell:
   # Structural nodes along each edge. Thermal divisions stay at 5.
   # 58 gives 19496 shell nodes plus 2 LOS nodes. Student Femap cap is 32000.
   structural_divisions: 58
+  # Edges of an internal panel that are not tied to another panel use this
+  # count. A tied edge uses the other panel's nodes so the joint can share them.
+  structural_divisions_internal: 58
 
 thermal:
   initial_temp_c: 20.0
@@ -127,6 +130,9 @@ optics:
     epsilon_symbol: PY_ips
 
 # origin is the (u,v)=(0,0) corner. x_dir / y_dir are unit vectors.
+# internal: true is a panel inside the box. An edge that lies on another
+# panel shares that panel's structural nodes. Both optical sides use
+# thermal.inside_optical.
 # size_x is along x_dir, size_y along y_dir. Cross product points outward.
 panels:
   - name: PANEL_MZ
