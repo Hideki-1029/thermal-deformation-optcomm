@@ -13,6 +13,7 @@ from .placement import (
     assert_closed_box,
     assert_orthonormal,
     attachment_points,
+    axis_index,
     contact_marker,
     global_size,
     los_reference,
@@ -147,6 +148,9 @@ class BusSpec:
     component_link_layer: str
     analysis_group: str
     analysis_sides: str
+    # Empty leaves component solids out of the radiation group. OUTSIDE puts
+    # every solid on analysis_group, which is the cavity setting.
+    component_analysis_sides: str
     layers: tuple[LayerSpec, ...]
     edge_conductance_symbol: str
     edge_conductance_w_per_k: float
@@ -238,6 +242,7 @@ def _parse(raw: dict[str, Any], source: Path) -> BusSpec:
         component_link_layer=str(thermal["component_link_layer"]),
         analysis_group=str(thermal["analysis_group"]),
         analysis_sides=str(thermal["analysis_sides"]),
+        component_analysis_sides=str(thermal.get("component_analysis_sides") or ""),
         layers=tuple(_layer(entry) for entry in raw["layers"]),
         edge_conductance_symbol=str(thermal["edge_conductance_symbol"]),
         edge_conductance_w_per_k=float(thermal["edge_conductance_w_per_k"]),
@@ -269,6 +274,7 @@ def _parse(raw: dict[str, Any], source: Path) -> BusSpec:
     )
     _check_component_properties(spec)
     _check_component_symbols(spec)
+    _check_component_clearance(spec)
     return spec
 
 
@@ -330,10 +336,62 @@ def _check_component_symbols(spec: BusSpec) -> None:
             raise ValueError(f"{heat_name} must equal heat_w {component.heat_w}")
         if cond is None or not _close_number(float(cond), component.conductance_w_per_k):
             raise ValueError(f"{cond_name} must equal conductance_w_per_k {component.conductance_w_per_k}")
+        for label in (component.name, f"COND_{component.name}_PANEL", heat_name, cond_name):
+            if len(label) > 32:
+                raise ValueError(f"{label} is {len(label)} characters; Thermal Desktop allows 32")
 
 
 def _close_number(actual: float, expected: float) -> bool:
     return abs(actual - expected) <= 1.0e-6 * max(1.0, abs(expected))
+
+
+def _check_component_clearance(spec: BusSpec) -> None:
+    """Reject boxes that intersect each other or pass through another panel."""
+    for index, left in enumerate(spec.components):
+        for right in spec.components[index + 1 :]:
+            if _boxes_overlap(left, right):
+                raise ValueError(f"{left.name} intersects {right.name}")
+        for panel in spec.panels:
+            if panel.name == left.panel:
+                continue
+            if _box_crosses_panel(left, panel):
+                raise ValueError(f"{left.name} crosses {panel.name}")
+
+
+def _boxes_overlap(left: ComponentSpec, right: ComponentSpec) -> bool:
+    left_lo = left.origin.as_tuple()
+    left_hi = tuple(left_lo[index] + left.size.as_tuple()[index] for index in range(3))
+    right_lo = right.origin.as_tuple()
+    right_hi = tuple(right_lo[index] + right.size.as_tuple()[index] for index in range(3))
+    return all(
+        left_hi[index] > right_lo[index] + 1.0e-6 and right_hi[index] > left_lo[index] + 1.0e-6
+        for index in range(3)
+    )
+
+
+def _box_crosses_panel(component: ComponentSpec, panel: PanelSpec) -> bool:
+    normal = _cross(panel.x_dir.as_tuple(), panel.y_dir.as_tuple())
+    axis = axis_index(normal)
+    origin = panel.origin.as_tuple()
+    end = tuple(
+        origin[index]
+        + panel.size_x_m * panel.x_dir.as_tuple()[index]
+        + panel.size_y_m * panel.y_dir.as_tuple()[index]
+        for index in range(3)
+    )
+    box_lo = component.origin.as_tuple()
+    box_hi = tuple(box_lo[index] + component.size.as_tuple()[index] for index in range(3))
+    plane = origin[axis]
+    if not (box_lo[axis] + 1.0e-5 < plane < box_hi[axis] - 1.0e-5):
+        return False
+    for index in range(3):
+        if index == axis:
+            continue
+        panel_lo = min(origin[index], end[index])
+        panel_hi = max(origin[index], end[index])
+        if box_hi[index] <= panel_lo + 1.0e-6 or box_lo[index] >= panel_hi - 1.0e-6:
+            return False
+    return True
 
 
 def _check_component_properties(spec: BusSpec) -> None:

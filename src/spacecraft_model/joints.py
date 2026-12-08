@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .spec import BusSpec, PanelSpec
+from .spec import BusSpec, ComponentSpec, PanelSpec
 
 STUDENT_NODE_LIMIT = 32000
 CONTINUITY_W_PER_M_K = 1.0e6
@@ -150,6 +150,62 @@ def plan_thermal(spec: BusSpec) -> ThermalPlan:
                 f"the limit is {_TD_SUBMODEL_LIMIT}"
             )
     return ThermalPlan(surfaces, contactors)
+
+
+def component_mount_surfaces(
+    panel: PanelSpec,
+    component: ComponentSpec,
+    surfaces: tuple[ThermalSurface, ...],
+) -> tuple[ThermalSurface, ...]:
+    """Pieces of the mount panel that the component footprint actually covers.
+
+    A face contactor aimed at a split piece the box does not touch makes a
+    zero-contact conductor. The footprint is the brick face nearest the panel.
+    """
+    u0, u1, v0, v1 = _component_footprint_uv(panel, component)
+    if u0 < -_PARAM or v0 < -_PARAM or u1 > 1.0 + _PARAM or v1 > 1.0 + _PARAM:
+        raise ValueError(f"{component.name} footprint leaves {panel.name}")
+    found = tuple(
+        surface
+        for surface in surfaces
+        if surface.panel == panel.name
+        and u1 > surface.u0 + _PARAM
+        and u0 < surface.u1 - _PARAM
+        and v1 > surface.v0 + _PARAM
+        and v0 < surface.v1 - _PARAM
+    )
+    if not found:
+        raise ValueError(f"{component.name} footprint misses every piece of {panel.name}")
+    return found
+
+
+def _component_footprint_uv(
+    panel: PanelSpec, component: ComponentSpec
+) -> tuple[float, float, float, float]:
+    x_dir = panel.x_dir.as_tuple()
+    y_dir = panel.y_dir.as_tuple()
+    normal = _cross(x_dir, y_dir)
+    origin = panel.origin.as_tuple()
+    box = component.origin.as_tuple()
+    size = component.size.as_tuple()
+    corners: list[tuple[float, float, float]] = []
+    signed: list[float] = []
+    for dx in (0.0, size[0]):
+        for dy in (0.0, size[1]):
+            for dz in (0.0, size[2]):
+                point = (box[0] + dx, box[1] + dy, box[2] + dz)
+                delta = tuple(point[index] - origin[index] for index in range(3))
+                corners.append(point)
+                signed.append(_dot(delta, normal))
+    limit = max(signed) - 1.0e-6
+    face = [point for point, value in zip(corners, signed, strict=True) if value >= limit]
+    params = [_panel_uv(panel, point) for point in face]
+    return (
+        min(item[0] for item in params),
+        max(item[0] for item in params),
+        min(item[1] for item in params),
+        max(item[1] for item in params),
+    )
 
 
 def panel_point(panel: PanelSpec, u: float, v: float) -> tuple[float, float, float]:

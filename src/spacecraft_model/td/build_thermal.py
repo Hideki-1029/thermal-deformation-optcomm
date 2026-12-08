@@ -18,7 +18,7 @@ from src.thermal_desktop.opentd_runtime import load_opentd
 from ..paths import DEFAULT_TD_DWG
 from ..run_context import REGISTRY_DIR, plan_reference_write, run_manifest, write_manifest
 from .readback import check_thermal_contents, read_thermal_snapshot
-from ..joints import ThermalSurface, plan_thermal
+from ..joints import ThermalSurface, component_mount_surfaces, plan_thermal
 from ..spec import (
     BusSpec,
     ComponentSpec,
@@ -90,10 +90,10 @@ def build_thermal(
             created[component.name] = _component_solid(
                 td,
                 opentd,
+                spec,
                 component,
                 thermo_names[component.thermo_material],
                 optical_names[component.optical],
-                spec.initial_temp_c,
             )
         for contact in plan.contactors:
             _contactor(
@@ -117,7 +117,12 @@ def build_thermal(
                 raise ValueError(
                     f"{component.name} crosses {component.panel}; face contact needs a gap"
                 )
-            panel_faces = [created[surface.name] for surface in plan.surfaces if surface.panel == component.panel]
+            panel_faces = [
+                created[surface.name]
+                for surface in component_mount_surfaces(
+                    panels[component.panel], component, plan.surfaces
+                )
+            ]
             _contactor(
                 td,
                 opentd,
@@ -388,10 +393,10 @@ def _rectangle(
 def _component_solid(
     td: Any,
     opentd: Any,
+    spec: BusSpec,
     component: ComponentSpec,
     thermo_material: str,
     optical: str,
-    initial_temp_c: float,
 ) -> Any:
     brick = td.CreateSolidBrick()
     _assign_dimension(brick, "XMax", component.size.x, None)
@@ -405,14 +410,48 @@ def _component_solid(
     brick.StartId = 1
     brick.Layer = component.layer
     brick.ThermoMaterial = thermo_material
-    _set_initial_temp(brick, initial_temp_c)
+    _set_initial_temp(brick, spec.initial_temp_c)
     _set_outside_optical(brick, optical)
     for name in ("BreakdownU", "BreakdownV", "BreakdownW"):
         breakdown = getattr(brick, name)
         breakdown.Num = 1
         setattr(brick, name, breakdown)
+    if spec.component_analysis_sides:
+        _add_solid_analysis_group(opentd, brick, spec.analysis_group, spec.component_analysis_sides)
     _commit(brick)
+    if spec.component_analysis_sides:
+        _require_solid_group(brick, component.name, spec.analysis_group, spec.component_analysis_sides)
     return brick
+
+
+def _require_solid_group(brick: Any, name: str, group: str, sides: str) -> None:
+    found = list(brick.AnalysisGroups)
+    if len(found) != 1:
+        raise RuntimeError(f"{name} has {len(found)} radiation groups; expected {group} {sides}")
+    item = found[0]
+    got_group = str(getattr(item, "Name", ""))
+    got_sides = str(getattr(item, "ActiveSides", ""))
+    if got_group != group or got_sides.casefold() != sides.casefold():
+        raise RuntimeError(f"{name} radiation group is {got_group} {got_sides}; expected {group} {sides}")
+    faces = sorted(int(face) for face in list(getattr(item, "Faces", [])))
+    if faces != list(range(6)):
+        raise RuntimeError(f"{name} radiation faces are {faces}; expected the six exterior faces")
+
+
+def _add_solid_analysis_group(opentd: Any, brick: Any, group: str, sides: str) -> None:
+    """Put the brick exterior in the radiation group.
+
+    Solids use ``RcFdSolidData.Active``, which has OUTSIDE. The surface enum
+    used by panels does not. Faces 0-5 are the six exterior sides.
+    """
+    from System import Enum, Int32
+    from System.Collections.Generic import List
+
+    active = Enum.Parse(opentd.RadCAD.FdSolid.RcFdSolidData.Active, sides)
+    faces = List[Int32]()
+    for index in range(6):
+        faces.Add(Int32(index))
+    brick.AnalysisGroups.Add(opentd.RadCAD.FdSolid.AnalysisGroupSolidInfo(group, active, faces))
 
 
 def _contactor(
