@@ -107,7 +107,8 @@ case_group=sensitivity, use_for_model=exclude
 
 姿勢の意図は **太陽面 + 第二軸** の2つで決める（第三軸は直交から決まる）。
 
-- `sun_face`: 太陽指向面（`MX`/`MY`/`MZ`/`PX`/`PY`）。`case_matrix.sun_direction_body` と一致。
+- `sun_face`: 太陽指向面（`MX`/`MY`/`MZ`/`PX`/`PY`）、または斜め入射のラベル（例: `PXPY`）。`case_matrix.sun_direction_body` と一致。
+- `sun_body_x`, `sun_body_y`, `sun_body_z`: 機体から太陽へ向かう体軸単位ベクトル。+X が PX、+Y が PY、+Z が PZ。3つとも空なら `sun_face` の 90° レシピを使う。斜めはここへ書き、TD の回転角は書かない。このベクトルがある軌道を使うケースは、ケース表の `Opt_*` をすべて Case Set に書く。面直入射のケースは、これまで通り太陽面の `Opt_*` だけを上書きする。
 - `constraint_target`: 第二軸が追うもの。`velocity` または `nadir`。
 - `constraint_face`: その第二軸に向ける体軸面（例: `velocity`+`MZ` → 速度に `MZ`）。
 - `constraint_type`: **TD の生 enum**（`VELOCITY` / `PLANET`）。`constraint_target` と同じ事実の dump。入力しない。

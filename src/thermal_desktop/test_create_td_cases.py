@@ -6,6 +6,7 @@ import pandas as pd
 
 from src.thermal_desktop.create_td_cases import (
     build_symbol_overrides_from_row,
+    illuminated_panel_faces,
     power_mode_flags,
     resolve_case_timing,
 )
@@ -97,6 +98,32 @@ def test_build_overrides_zero_heat_keeps_nominal_watts():
     assert values["PX_alpha"] == "0.5"
     assert "MY_alpha" not in values
     assert comments["PX_ips"] == "0p5"
+
+
+def test_oblique_sun_overrides_both_lit_faces():
+    row = pd.Series(
+        {
+            "power_mode": "ALL_HEAT",
+            "sun_direction_body": "PXPY",
+            "Opt_PX": "0p5",
+            "Opt_PY": "0p5",
+            "Opt_MX": "alodine1000",
+            "Opt_MY": "Black",
+        }
+    )
+    sun_body = (0.5**0.5, 0.5**0.5, 0.0)
+    assert illuminated_panel_faces(sun_body) == ["PX", "PY"]
+    values, comments = build_symbol_overrides_from_row(
+        row, optical=OPTICAL, sun_body=sun_body
+    )
+    assert values["PX_alpha"] == "0.5"
+    assert values["PY_alpha"] == "0.5"
+    assert values["PY_ips"] == "0.5"
+    assert values["MX_alpha"] == "0.15"
+    assert values["MY_alpha"] == "0.974"
+    assert values["MY_ips"] == "0.92"
+    assert comments["PX_alpha"] == "0p5"
+    assert comments["MY_alpha"] == "Black"
 
 
 def test_build_overrides_half_prop_continuous_w():

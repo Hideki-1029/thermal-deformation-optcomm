@@ -137,10 +137,38 @@ def dump_symbol_map(case: Any) -> dict[str, str]:
     return dict(zip(names, values))
 
 
+_PANEL_NORMALS = (
+    ("MX", (-1.0, 0.0, 0.0)),
+    ("MY", (0.0, -1.0, 0.0)),
+    ("MZ", (0.0, 0.0, -1.0)),
+    ("PX", (1.0, 0.0, 0.0)),
+    ("PY", (0.0, 1.0, 0.0)),
+    ("PZ", (0.0, 0.0, 1.0)),
+)
+
+
+def illuminated_panel_faces(sun_body: tuple[float, float, float]) -> list[str]:
+    """Panel names whose outward normal has a positive component toward the sun."""
+    sx, sy, sz = (float(component) for component in sun_body)
+    norm = (sx * sx + sy * sy + sz * sz) ** 0.5
+    if norm < 1.0e-12:
+        raise ValueError(f"sun body vector is zero: {sun_body}")
+    sx, sy, sz = sx / norm, sy / norm, sz / norm
+    faces = [
+        name
+        for name, (nx, ny, nz) in _PANEL_NORMALS
+        if nx * sx + ny * sy + nz * sz > 1.0e-6
+    ]
+    if not faces:
+        raise ValueError(f"sun body {sun_body} illuminates no panel")
+    return faces
+
+
 def build_symbol_overrides_from_row(
     row: pd.Series,
     *,
     optical: dict[str, dict[str, float]],
+    sun_body: tuple[float, float, float] | None = None,
 ) -> tuple[dict[str, str], dict[str, str]]:
     """
     Map one case_matrix row to TD symbol overrides.
@@ -152,8 +180,10 @@ def build_symbol_overrides_from_row(
     - Non-zero ``*_heat_w`` → ``INT_HEAT_*``
     - Zero ``*_heat_w`` → skip (keep template nominal W; OFF is ``IS_COMPO_*=0``)
     - ``power_mode`` → ``IS_COMPO_*``
-    - Sun-face ``Opt_{face}`` only → ``{face}_alpha`` / ``{face}_ips``
-      (non-sun Opt_* stay model defaults; no Case Set override)
+    - Without ``sun_body``, only ``sun_direction_body`` ``Opt_{face}`` is overridden.
+    - With ``sun_body``, every ``Opt_{face}`` on the row is written, so the
+      template case's coatings are not left on the unlit faces. The vector
+      must still illuminate at least one panel.
     """
     overrides: dict[str, str] = {}
     comments: dict[str, str] = {}
@@ -170,17 +200,24 @@ def build_symbol_overrides_from_row(
         for compo, flag in flags.items():
             overrides[f"IS_COMPO_{compo}"] = str(flag)
 
-    sun_face = str(row.get("sun_direction_body", "") or "").strip().upper()
-    opt_col = f"Opt_{sun_face}" if sun_face else ""
-    if sun_face and opt_col in row.index and pd.notna(row[opt_col]):
+    if sun_body is not None:
+        illuminated_panel_faces(sun_body)
+        faces = [name for name, _normal in _PANEL_NORMALS]
+    else:
+        sun_face = str(row.get("sun_direction_body", "") or "").strip().upper()
+        faces = [sun_face] if sun_face else []
+    for face in faces:
+        opt_col = f"Opt_{face}"
+        if opt_col not in row.index or pd.isna(row[opt_col]):
+            continue
         prop_name = str(row[opt_col]).strip()
         if prop_name not in optical:
             raise ValueError(
                 f"Unknown optical property {prop_name!r} for {opt_col}. "
                 f"Known: {sorted(optical)}"
             )
-        alpha_sym = f"{sun_face}_alpha"
-        eps_sym = f"{sun_face}_ips"
+        alpha_sym = f"{face}_alpha"
+        eps_sym = f"{face}_ips"
         overrides[alpha_sym] = _clean_symbol_value(optical[prop_name]["alpha"])
         overrides[eps_sym] = _clean_symbol_value(optical[prop_name]["eps"])
         comments[alpha_sym] = prop_name
@@ -200,6 +237,29 @@ def copy_sinda_control(dst: Any, src: Any) -> None:
                 setattr(dst_ctrl, attr, getattr(src_ctrl, attr))
             except Exception:
                 pass
+
+
+def load_sun_body_map(
+    orbit_catalog: Path, *, sheet: str = "orbit_catalog"
+) -> dict[str, tuple[float, float, float]]:
+    """Body-frame sun vectors keyed by ``td_orbit_name``.
+
+    Rows with any blank component are omitted and keep the named-face recipe.
+    """
+    from .create_td_orbits import sun_body_from_row
+
+    df = pd.read_excel(orbit_catalog, sheet_name=sheet)
+    if "td_orbit_name" not in df.columns:
+        return {}
+    out: dict[str, tuple[float, float, float]] = {}
+    for _, row in df.iterrows():
+        name = str(row["td_orbit_name"]).strip()
+        if not name or name.casefold() == "nan":
+            continue
+        sun_body = sun_body_from_row(row)
+        if sun_body is not None:
+            out[name] = sun_body
+    return out
 
 
 def load_orbit_period_map(
@@ -584,6 +644,9 @@ def main(argv: list[str] | None = None) -> int:
     orbit_periods = load_orbit_period_map(
         args.orbit_catalog, sheet=args.orbit_catalog_sheet
     )
+    sun_bodies = load_sun_body_map(
+        args.orbit_catalog, sheet=args.orbit_catalog_sheet
+    )
 
     _log(f"Connecting to TD (attach_only={args.attach_only}) …")
     td, OpenTD = connect_thermal_desktop(
@@ -645,7 +708,9 @@ def main(argv: list[str] | None = None) -> int:
         comment_overrides: dict[str, str] = {}
         if args.symbols_from_matrix:
             symbol_overrides, comment_overrides = build_symbol_overrides_from_row(
-                row, optical=optical
+                row,
+                optical=optical,
+                sun_body=sun_bodies.get(orbit_name) if orbit_name else None,
             )
         symbol_overrides.update(cli_overrides)
 

@@ -63,7 +63,10 @@ columns:
   sun_direction_body:
     required: false
     unit: "-"
-    description: Sun direction in the spacecraft body frame, such as PX, MX, PY, MY, PZ, or MZ.
+    description: >
+      Label of the sun direction. A single face (PX, MX, PY, MY, PZ, MZ)
+      matches orbit_catalog.sun_face. An oblique label such as PXPY matches
+      an orbit row whose sun_body_x/y/z carries the body-frame unit vector.
 
   Opt_MX:
     required: false
