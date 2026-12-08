@@ -1,6 +1,7 @@
 """Internal panel joints. No Thermal Desktop or Femap session."""
 
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
@@ -8,11 +9,14 @@ from src.spacecraft_model.femap.map_temperatures import map_structural_temperatu
 from src.spacecraft_model.geometry import build_mesh
 from src.spacecraft_model.joints import (
     STUDENT_NODE_LIMIT,
+    component_mount_surfaces,
     plan_thermal,
     structural_parameters,
 )
 from src.spacecraft_model.joints import _panel_uv
 from src.spacecraft_model.spec import PanelSpec, Vec3, load_spec
+
+_SPEC_DIR = Path(__file__).resolve().parents[2] / "inputs" / "spacecraft_models"
 
 
 def _panel(
@@ -254,3 +258,48 @@ def test_joint_temperature_comes_from_the_internal_panel():
     assert mapped[outer.nid] == pytest.approx(0.0)
     assert mapped[mesh.los_nodes["LCT"]] == pytest.approx(1.0)
     assert mapped[mesh.los_nodes["STT"]] == pytest.approx(2.0)
+
+
+def _mount_names(spec) -> dict[str, tuple[str, ...]]:
+    plan = plan_thermal(spec)
+    panels = {panel.name: panel for panel in spec.panels}
+    return {
+        component.name: tuple(
+            surface.name
+            for surface in component_mount_surfaces(panels[component.panel], component, plan.surfaces)
+        )
+        for component in spec.components
+    }
+
+
+def test_split_face_contact_uses_only_the_overlapping_piece():
+    spec = load_spec(_SPEC_DIR / "internal_zy.yaml")
+    assert _mount_names(spec) == {
+        "LCT": ("PANEL_MZ",),
+        "STT": ("PANEL_PZ__0_0",),
+        "PCDU": ("PANEL_MY__1_0",),
+        "PROP": ("PANEL_PY__0_0",),
+    }
+
+
+def test_added_components_stay_clear_and_meet_one_piece():
+    spec = load_spec(_SPEC_DIR / "internal_zy_c1.yaml")
+    assert spec.component_analysis_sides == "OUTSIDE"
+    assert _mount_names(spec) == {
+        "LCT": ("PANEL_MZ",),
+        "STT": ("PANEL_PZ__0_0",),
+        "PCDU": ("PANEL_MY__1_0",),
+        "PROP": ("PANEL_PY__0_0",),
+        "BAT": ("PANEL_MX__0_0",),
+        "OBC": ("PANEL_MY__0_0",),
+        "TX": ("PANEL_PX__1_1",),
+        "RW": ("PANEL_PY__1_0",),
+        "GYRO": ("PANEL_PZ__0_0",),
+    }
+    flags = {item.name: item.value for item in spec.symbols}
+    for name in ("BAT", "OBC", "TX", "RW", "GYRO"):
+        assert flags[f"IS_COMPO_{name}"] == "1"
+        component = next(item for item in spec.components if item.name == name)
+        assert component.los is False
+        assert component.ray_trace is True
+        assert component.optical == "CHIEF_BlackPaint"

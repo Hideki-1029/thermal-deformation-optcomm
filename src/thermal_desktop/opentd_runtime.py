@@ -6,6 +6,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -110,6 +111,10 @@ def to_rooted_pathname(OpenTD: Any, path: str | Path) -> Any:
         return text
 
 
+class ThermalDesktopConnectionError(RuntimeError):
+    """The open AutoCAD session is not the drawing this run should use."""
+
+
 def autocad_process_running() -> bool:
     try:
         out = subprocess.check_output(
@@ -122,6 +127,55 @@ def autocad_process_running() -> bool:
     return "acad.exe" in out.casefold()
 
 
+def open_td_server_command(assembly_stem: str) -> str:
+    """AutoCAD command that starts the OpenTD listener in the current drawing."""
+    match = _VERSIONED_NAME_RE.match(assembly_stem)
+    if not match:
+        raise ValueError(
+            f"OpenTD assembly {assembly_stem} has no version for RCOPENTDV###DWG"
+        )
+    return f"RCOPENTDV{match.group(1)}DWG"
+
+
+def same_drawing(left: Path, right: Path) -> bool:
+    return str(Path(left).resolve()).casefold() == str(Path(right).resolve()).casefold()
+
+
+def choose_td_connection(
+    *,
+    target: Path,
+    open_drawings: list[Path],
+    acad_running: bool,
+    attach_only: bool,
+    start_new: bool,
+) -> str:
+    """Decide how to reach ``target`` without attaching to another drawing.
+
+    ``attach`` uses the AutoCAD that already has this DWG. ``start_file`` opens
+    it when AutoCAD is not running. ``start_new`` is only for an explicit new
+    session, and only when nothing is open. A different open drawing is refused
+    so a second Thermal Desktop is not started on top of it.
+    """
+    if attach_only and start_new:
+        raise ValueError("Cannot combine attach_only and start_new")
+    matches = [path for path in open_drawings if same_drawing(path, target)]
+    others = [path for path in open_drawings if not same_drawing(path, target)]
+    if start_new:
+        if acad_running or open_drawings:
+            raise ThermalDesktopConnectionError(
+                "AutoCAD is already open. Close it before starting another Thermal Desktop."
+            )
+        return "start_new"
+    if matches:
+        return "attach"
+    if others or acad_running:
+        listed = ", ".join(str(path) for path in others) or "(drawing path unknown)"
+        raise ThermalDesktopConnectionError(
+            f"Thermal Desktop is open on {listed}. Close that drawing before running {target}."
+        )
+    return "start_file"
+
+
 def connect_thermal_desktop(
     *,
     dwg_path: str | Path | None = None,
@@ -132,38 +186,192 @@ def connect_thermal_desktop(
     """
     Connect to Thermal Desktop and return ``(td, OpenTD_module)``.
 
-    Preferred: open the DWG in TD first, then attach (default when acad.exe
-    is already running). Opening the same DWG twice often causes
-    ``eNotOpenForWrite``.
+    If this DWG is already open, attach to it. A stopped OpenTD listener is
+    restarted in that drawing. If AutoCAD is not running, open this DWG.
+    A different open drawing is left alone.
     """
-    if attach_only and start_new:
-        raise ValueError("Cannot combine attach_only and start_new")
-
     OpenTD = load_opentd(dll_path)
-    ThermalDesktop = OpenTD.ThermalDesktop
-    Types = OpenTD.TdConnectConfig.Types
-
     dwg = Path(dwg_path) if dwg_path else DEFAULT_DWG
     if not dwg.is_file():
         raise FileNotFoundError(f"TD drawing not found: {dwg}")
 
-    td = ThermalDesktop()
-    td.ConnectConfig.DwgPathname = to_rooted_pathname(OpenTD, dwg)
-
-    if attach_only:
-        td.ConnectConfig.Type = Types.ATTACH_TO_TD
-        mode = "ATTACH_TO_TD"
-    elif start_new:
-        td.ConnectConfig.Type = Types.START_NEW_TD
-        mode = "START_NEW_TD"
-    elif autocad_process_running():
-        td.ConnectConfig.Type = Types.ATTACH_TO_TD
-        mode = "ATTACH_TO_TD (acad.exe detected)"
+    running = autocad_process_running()
+    open_drawings = _open_drawing_paths() if running else []
+    if running:
+        _require_visible_drawings(open_drawings)
+    action = choose_td_connection(
+        target=dwg,
+        open_drawings=open_drawings,
+        acad_running=running,
+        attach_only=attach_only,
+        start_new=start_new,
+    )
+    if action == "attach":
+        _activate_drawing(dwg)
+        td = _attach_or_wake(OpenTD, dwg, dll_path)
+    elif action == "start_new":
+        td = _connect_type(OpenTD, dwg, OpenTD.TdConnectConfig.Types.START_NEW_TD, "START_NEW_TD")
     else:
-        td.ConnectConfig.Type = Types.AUTO
-        mode = "AUTO"
+        td = _connect_type(OpenTD, dwg, OpenTD.TdConnectConfig.Types.AUTO, "AUTO")
+    _require_current_drawing(td, dwg)
+    return td, OpenTD
 
+
+def _connect_type(OpenTD: Any, dwg: Path, connect_type: Any, mode: str) -> Any:
+    td = OpenTD.ThermalDesktop()
+    td.ConnectConfig.DwgPathname = to_rooted_pathname(OpenTD, dwg)
+    td.ConnectConfig.Type = connect_type
     print(f"  OpenTD connect mode: {mode}", flush=True)
     print("  Connect() … (Ctrl+C may not interrupt native OpenTD waits)", flush=True)
     td.Connect()
-    return td, OpenTD
+    return td
+
+
+def _attach_or_wake(OpenTD: Any, dwg: Path, dll_path: str | Path | None) -> Any:
+    try:
+        return _connect_type(OpenTD, dwg, OpenTD.TdConnectConfig.Types.ATTACH_TO_TD, "ATTACH_TO_TD")
+    except Exception as exc:
+        if not _server_not_listening(exc):
+            raise
+        command = open_td_server_command(find_opentd_dll(dll_path).stem)
+        print(
+            f"  OpenTD server is not listening; sending {command} to {dwg.name}",
+            flush=True,
+        )
+        _send_drawing_command(dwg, command)
+        last: Exception = exc
+        for _attempt in range(15):
+            time.sleep(1)
+            try:
+                return _connect_type(
+                    OpenTD, dwg, OpenTD.TdConnectConfig.Types.ATTACH_TO_TD, "ATTACH_TO_TD"
+                )
+            except Exception as retry_exc:
+                last = retry_exc
+                if not _server_not_listening(retry_exc):
+                    raise
+        raise last
+
+
+def _server_not_listening(exc: BaseException) -> bool:
+    text = str(exc).casefold()
+    return "could not connect" in text and "endpoint" in text
+
+
+def _require_current_drawing(td: Any, dwg: Path) -> None:
+    getter = getattr(td, "GetCurrentDwgPathname", None)
+    if getter is None:
+        return
+    current = str(getter() or "")
+    if not current:
+        return
+    if not same_drawing(Path(current), dwg):
+        raise ThermalDesktopConnectionError(
+            f"Connected Thermal Desktop drawing is {current}, expected {dwg}."
+        )
+
+
+def _autocad_application() -> Any:
+    try:
+        import win32com.client
+    except ImportError as exc:
+        raise ThermalDesktopConnectionError(
+            "pywin32 is required to reach an open AutoCAD drawing."
+        ) from exc
+    try:
+        return win32com.client.GetActiveObject("AutoCAD.Application")
+    except Exception as exc:
+        raise ThermalDesktopConnectionError(
+            "AutoCAD is running, but its application object is not available."
+        ) from exc
+
+
+def _documents(app: Any) -> list[Any]:
+    documents = app.Documents
+    count = int(documents.Count)
+    return [documents.Item(index) for index in range(count)]
+
+
+def _open_drawing_paths() -> list[Path]:
+    paths: list[Path] = []
+    for document in _documents(_autocad_application()):
+        full = str(getattr(document, "FullName", "") or "")
+        if full:
+            paths.append(Path(full))
+    return paths
+
+
+def _autocad_window_filenames() -> list[str]:
+    import win32gui
+
+    names: list[str] = []
+
+    def visit(hwnd: int, _unused: object) -> None:
+        title = win32gui.GetWindowText(hwnd)
+        if "autocad" not in title.casefold():
+            return
+        start = title.rfind("[")
+        end = title.rfind("]")
+        if start < 0 or end <= start:
+            return
+        name = title[start + 1 : end].strip()
+        if name.casefold().endswith(".dwg"):
+            names.append(name)
+
+    win32gui.EnumWindows(visit, None)
+    return names
+
+
+def _require_visible_drawings(open_drawings: list[Path]) -> None:
+    known = {path.name.casefold() for path in open_drawings}
+    hidden = [name for name in _autocad_window_filenames() if name.casefold() not in known]
+    if hidden:
+        listed = ", ".join(hidden)
+        raise ThermalDesktopConnectionError(
+            "An AutoCAD window is open on "
+            f"{listed}, but that drawing is not in the AutoCAD instance this client can control. "
+            "Close the extra AutoCAD before running."
+        )
+
+
+def _activate_drawing(dwg: Path) -> None:
+    for document in _documents(_autocad_application()):
+        full = str(getattr(document, "FullName", "") or "")
+        if full and same_drawing(Path(full), dwg):
+            document.Activate()
+            return
+    raise ThermalDesktopConnectionError(f"AutoCAD does not have {dwg} open.")
+
+
+def _send_drawing_command(dwg: Path, command: str) -> None:
+    app = _autocad_application()
+    document = None
+    for item in _documents(app):
+        full = str(getattr(item, "FullName", "") or "")
+        if full and same_drawing(Path(full), dwg):
+            document = item
+            break
+    if document is None:
+        raise ThermalDesktopConnectionError(f"AutoCAD does not have {dwg} open.")
+    document.Activate()
+    _wait_quiescent(app)
+    document.SendCommand(f"{command} ")
+    _wait_quiescent(app, require_busy=True)
+
+
+def _wait_quiescent(app: Any, timeout_s: float = 30.0, *, require_busy: bool = False) -> None:
+    state = app.GetAcadState()
+    deadline = time.time() + timeout_s
+    started = time.time()
+    saw_busy = False
+    while time.time() < deadline:
+        quiet = bool(state.IsQuiescent)
+        if not quiet:
+            saw_busy = True
+        elif saw_busy or not require_busy:
+            return
+        elif time.time() - started > 2.0:
+            return
+        time.sleep(0.3)
+    if not bool(state.IsQuiescent):
+        raise ThermalDesktopConnectionError("AutoCAD was still running a command.")
