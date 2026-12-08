@@ -647,7 +647,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--attach-only",
         action="store_true",
-        help="Attach to already-open TD (recommended; also auto when acad.exe runs)",
+        help=(
+            "Use the open copy of this DWG. If AutoCAD is not running, open the DWG. "
+            "Do not attach to a different drawing or start a second Thermal Desktop."
+        ),
     )
     p.add_argument(
         "--start-new",

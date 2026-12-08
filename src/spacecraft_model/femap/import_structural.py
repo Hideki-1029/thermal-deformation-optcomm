@@ -9,6 +9,8 @@ A separate Femap session receives the deck.
 from __future__ import annotations
 
 import argparse
+import subprocess
+import time
 from pathlib import Path
 
 from src.femap_deformation.femap_com import (
@@ -348,8 +350,72 @@ def model_name_matches_modfem(model_name: str, modfem: Path) -> bool:
     return after in {"", " ", "\\", "-", "]"}
 
 
+def classify_open_modfem(model_name: str, command_line: str, modfem: Path) -> str:
+    """Return ``match``, ``other``, or ``unknown`` for one open Femap model.
+
+    A window title is only the file name, so a path is required. ``ModelName``
+    carries that path when Femap was opened on the file. A bare file name is
+    accepted only when the process command line contains this exact path.
+    """
+    text = str(model_name or "").replace("/", "\\")
+    if is_hand_femap_model(text) or not model_name_matches_modfem(text, modfem):
+        return "other"
+    if "\\" in text:
+        opened = Path(text)
+        if str(opened.resolve()).casefold() == str(Path(modfem).resolve()).casefold():
+            return "match"
+        return "other"
+    line = str(command_line or "").replace("/", "\\").casefold()
+    target = str(Path(modfem).resolve()).casefold()
+    if target in line:
+        return "match"
+    if modfem.name.casefold() in line:
+        return "other"
+    return "unknown"
+
+
 def connect_named_modfem(modfem: Path):
-    """Attach to the Femap window whose model is this file, not a title substring."""
+    """Attach to the Femap window for this file, opening it when none is running.
+
+    A different model that uses the same file name is left alone. The run does
+    not start a second Femap in that case, because the window title cannot tell
+    the two apart.
+    """
+    modfem = Path(modfem).resolve()
+    if not modfem.is_file():
+        raise FemapComError(f"Femap model file not found: {modfem}")
+    chosen = _matching_femap_session(modfem)
+    if chosen is None:
+        print(f"  starting Femap on {modfem}", flush=True)
+        _launch_femap(modfem)
+        deadline = time.time() + 120
+        while time.time() < deadline:
+            chosen = _matching_femap_session(modfem)
+            if chosen is not None:
+                break
+            time.sleep(1)
+    if chosen is None:
+        raise FemapComError(f"Femap did not open {modfem}.")
+    app, name = chosen
+    return app, name
+
+
+def _matching_femap_session(modfem: Path):
+    sessions = _femap_sessions(modfem)
+    matches = [session for session in sessions if session[2] == "match"]
+    if matches:
+        _app, name, _kind = matches[0]
+        return matches[0][0], name
+    blocked = [session for session in sessions if session[2] in {"other", "unknown"}]
+    if blocked:
+        listed = ", ".join(session[1] or modfem.name for session in blocked)
+        raise FemapComError(
+            f"Femap is open on {listed}. Close that model before running {modfem}."
+        )
+    return None
+
+
+def _femap_sessions(modfem: Path) -> list[tuple[object, str, str]]:
     import ctypes
     from ctypes import wintypes
 
@@ -379,39 +445,68 @@ def connect_named_modfem(modfem: Path):
         ctypes.POINTER(ctypes.c_void_p),
     ]
     oleacc.AccessibleObjectFromWindow.restype = ctypes.c_long
-    target = modfem.name.casefold()
-    found: list[tuple[int, str]] = []
+    command_lines = _process_command_lines("femap.exe")
+    found: list[tuple[object, str, str]] = []
 
-    def _visit(hwnd, _unused) -> None:
+    def visit(hwnd: int, _unused: object) -> None:
         title = win32gui.GetWindowText(hwnd)
         if not model_name_matches_modfem(title, modfem):
             return
         _thread, pid = win32process.GetWindowThreadProcessId(hwnd)
         if pid <= 0:
             return
-        found.append((hwnd, title))
+        pointer = ctypes.c_void_p()
+        hr = oleacc.AccessibleObjectFromWindow(
+            hwnd, 0xFFFFFFF0, ctypes.byref(iid), ctypes.byref(pointer)
+        )
+        if hr != 0 or not pointer.value:
+            found.append((None, title, "unknown"))
+            return
+        app = Dispatch(pythoncom.ObjectFromAddress(pointer.value, pythoncom.IID_IDispatch))
+        name = str(getattr(app, "ModelName", "") or "")
+        kind = classify_open_modfem(name or title, command_lines.get(pid, ""), modfem)
+        found.append((app, name or title, kind))
 
-    win32gui.EnumWindows(_visit, None)
-    if not found:
-        raise FemapComError(f"No open Femap window for {modfem.name}.")
-    hwnd, title = found[0]
-    pointer = ctypes.c_void_p()
-    hr = oleacc.AccessibleObjectFromWindow(
-        hwnd, 0xFFFFFFF0, ctypes.byref(iid), ctypes.byref(pointer)
+    win32gui.EnumWindows(visit, None)
+    return found
+
+
+def _process_command_lines(image: str) -> dict[int, str]:
+    script = (
+        "Get-CimInstance Win32_Process -Filter \"Name='"
+        + image
+        + "'\" | ForEach-Object { '{0}`t{1}' -f $_.ProcessId, $_.CommandLine }"
     )
-    if hr != 0 or not pointer.value:
-        raise FemapComError(f"Could not attach to {title!r} (hr={hr}).")
-    app = Dispatch(pythoncom.ObjectFromAddress(pointer.value, pythoncom.IID_IDispatch))
-    name = str(getattr(app, "ModelName", "") or "")
-    if is_hand_femap_model(name) or not model_name_matches_modfem(name or title, modfem):
-        raise FemapComError(f"Refusing to run on this Femap model: {name or title}")
-    if target not in (name or title).casefold():
-        raise FemapComError(f"Femap model is not {modfem.name}: {name or title}")
-    if "\\" in name or "/" in name:
-        opened = Path(name)
-        if str(opened.resolve()).casefold() != str(Path(modfem).resolve()).casefold():
-            raise FemapComError(f"Open Femap model is {opened}, expected {modfem}")
-    return app, name or title
+    try:
+        out = subprocess.check_output(
+            ["powershell", "-NoProfile", "-Command", script],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        )
+    except Exception:
+        return {}
+    lines: dict[int, str] = {}
+    for row in out.splitlines():
+        pid_text, separator, command = row.partition("\t")
+        if not separator:
+            continue
+        try:
+            lines[int(pid_text)] = command
+        except ValueError:
+            continue
+    return lines
+
+
+def _femap_executable() -> Path:
+    root = Path(r"C:\Program Files\Siemens")
+    found = sorted(path for path in root.glob("Femap*/femap.exe") if path.is_file())
+    if not found:
+        raise FemapComError(f"femap.exe was not found under {root}.")
+    return found[-1]
+
+
+def _launch_femap(modfem: Path) -> None:
+    subprocess.Popen([str(_femap_executable()), str(modfem)], cwd=str(modfem.parent))
 
 
 def main(argv: list[str] | None = None) -> int:
