@@ -97,6 +97,9 @@ def test_reorder_puts_inputs_before_td_internals():
                 "td_orbit_name": "A",
                 "rot1_deg": 0,
                 "sun_face": "MZ",
+                "sun_body_x": None,
+                "sun_body_y": None,
+                "sun_body_z": None,
                 "constraint_target": "velocity",
                 "constraint_face": "PY",
                 "eff_nadir_face": "MX",
@@ -126,6 +129,47 @@ def test_catalog_periapsis_argument_matches_the_hand_orbits():
     prime = catalog.set_index("td_orbit_name")["ra_prime_deg"]
     assert abs(float(prime["LTAN06_800km_1213COLD_MY_SUN"]) - 81.487) < 1e-6
     assert prime["LTAN18_693km_SENTINEL1_MY_SUN"] == 0
+
+
+def test_body_sun_rotations_reproduce_named_faces():
+    from src.thermal_desktop.create_td_orbits import (
+        attitude_recipe,
+        rotations_for_body_sun,
+    )
+
+    faces = {
+        "MZ": (0.0, 0.0, -1.0),
+        "MY": (0.0, -1.0, 0.0),
+        "PY": (0.0, 1.0, 0.0),
+        "MX": (-1.0, 0.0, 0.0),
+        "PX": (1.0, 0.0, 0.0),
+    }
+    for face, vector in faces.items():
+        recipe = attitude_recipe(
+            sun_face=face, constraint_target="velocity", sun_body=vector
+        )
+        named = attitude_recipe(sun_face=face, constraint_target="velocity")
+        got = rotations_for_body_sun(vector)
+        for angle, expected in zip(got, named["rot_degs"]):
+            assert abs(angle - expected) < 1.0e-6
+        assert recipe["eff_sun_face"] == face
+        for angle, expected in zip(recipe["rot_degs"], named["rot_degs"]):
+            assert abs(angle - expected) < 1.0e-6
+
+
+def test_pxpy_bisector_aims_between_px_and_py():
+    from src.thermal_desktop.create_td_orbits import attitude_recipe
+
+    scale = 0.5**0.5
+    recipe = attitude_recipe(
+        sun_face="PXPY",
+        constraint_target="velocity",
+        sun_body=(scale, scale, 0.0),
+    )
+    for angle, expected in zip(recipe["rot_degs"], (-90.0, 45.0, 0.0)):
+        assert abs(angle - expected) < 1.0e-6
+    assert recipe["eff_sun_face"] == "PX~0.71"
+    assert recipe["expected_constraint_face"] == "PZ"
 
 
 def test_attitude_recipe_my_velocity_expects_mz():

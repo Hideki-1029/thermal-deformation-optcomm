@@ -5,7 +5,8 @@ Human-edited (white)
 --------------------
 - Identity / Keplerian / notes
 - Attitude intent:
-  - ``sun_face``: body face → Sun
+  - ``sun_face``: body face → Sun, or a label such as ``PXPY`` when ``sun_body_*`` is set
+  - ``sun_body_x/y/z``: body-frame unit vector toward the Sun. Blank keeps the ``sun_face`` recipe
   - ``constraint_target``: ``velocity`` | ``nadir`` (what the second axis tracks)
   - ``constraint_face``: body face → that second target
 
@@ -32,6 +33,9 @@ from openpyxl.worksheet.worksheet import Worksheet
 # Attitude intent (edit these)
 INPUT_ATTITUDE_COLS = (
     "sun_face",
+    "sun_body_x",
+    "sun_body_y",
+    "sun_body_z",
     "constraint_target",
     "constraint_face",
 )
@@ -76,6 +80,9 @@ PREFERRED_COLUMN_ORDER = (
     "no",
     "td_orbit_name",
     "sun_face",
+    "sun_body_x",
+    "sun_body_y",
+    "sun_body_z",
     "constraint_target",
     "constraint_face",
     "orbit_type",

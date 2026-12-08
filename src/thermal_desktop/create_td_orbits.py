@@ -2,14 +2,16 @@
 Create Thermal Desktop Orbit objects from orbit_catalog rows.
 
 Human inputs (white columns up to ``notes``):
-  sun_face, constraint_target, constraint_face, Keplerian fields,
+  sun_face, sun_body_x/y/z, constraint_target, constraint_face, Keplerian fields,
   solar_w_per_mm2, albedo, ir_planet_k (ir_w_per_mm2 if the temperature is blank),
   ra_sun_deg, periap_argument_deg
 
-TD internals (pointing / Rot*) are derived from a fixed recipe used by the
-existing *_SUN orbits:
+``sun_body_*`` is the body-frame unit vector from the spacecraft toward the Sun
+(+X is PX, +Y is PY, +Z is PZ). Blank keeps the named-face recipe.
+
+TD internals (pointing / Rot*) are derived, not typed:
   PointingAxis = -Z → Sun, ConstraintAxis = +Y → velocity|nadir,
-  Additional Rotations from ``sun_face``.
+  Additional Rotations from ``sun_face``, or from ``sun_body_*`` when set.
 
 Usage (TD open)::
 
@@ -20,6 +22,7 @@ Usage (TD open)::
 from __future__ import annotations
 
 import argparse
+import math
 from pathlib import Path
 from typing import Any
 
@@ -41,7 +44,7 @@ _POINTING_VEC = (0.0, 0.0, -1.0)
 _CONSTRAINT_VEC = (0.0, 1.0, 0.0)
 
 # Additional rotations that map -Z→Sun base into the named sun face
-# (rot_axes always X,Y,Z = 0,1,2).
+# (rot_axes always X,Y,Z = 0,1,2). Used when sun_body_* is blank.
 _SUN_FACE_ROT_DEG: dict[str, tuple[float, float, float]] = {
     "MZ": (0.0, 0.0, 0.0),
     "MY": (90.0, 0.0, 0.0),
@@ -129,18 +132,63 @@ def _apply_heating_environment(orbit: Any, row: pd.Series, name: str) -> None:
     )
 
 
-def attitude_recipe(*, sun_face: str, constraint_target: str) -> dict[str, Any]:
+def sun_body_from_row(row: pd.Series) -> tuple[float, float, float] | None:
+    """Body-frame sun vector, or None when any component is blank."""
+    parts: list[float] = []
+    for key in ("sun_body_x", "sun_body_y", "sun_body_z"):
+        value = _cell_float(row.get(key))
+        if value is None:
+            return None
+        parts.append(value)
+    return (parts[0], parts[1], parts[2])
+
+
+def rotations_for_body_sun(
+    sun_body: tuple[float, float, float],
+) -> tuple[float, float, float]:
+    """Additional X,Y,Z rotations that aim the -Z sun axis along ``sun_body``.
+
+    The composition is Rz @ Ry @ Rx, matching ``additional_rotation_matrix``.
+    Rot3 is left at 0 because a final spin about Z does not move the -Z axis.
+    Named-face recipes fall out of the same formula: PX is (0, 90, 0), MY is
+    (90, 0, 0).
+    """
+    sx, sy, sz = (float(component) for component in sun_body)
+    norm = math.sqrt(sx * sx + sy * sy + sz * sz)
+    if norm < 1.0e-8:
+        raise ValueError(f"sun body vector is zero: {sun_body}")
+    sx, sy, sz = sx / norm, sy / norm, sz / norm
+    rot2 = math.degrees(math.asin(min(1.0, max(-1.0, sx))))
+    cos_rot2 = math.cos(math.radians(rot2))
+    if abs(cos_rot2) < 1.0e-8:
+        rot1 = 0.0
+    else:
+        rot1 = math.degrees(math.atan2(-sy / cos_rot2, -sz / cos_rot2))
+    return (rot1, rot2, 0.0)
+
+
+def attitude_recipe(
+    *,
+    sun_face: str,
+    constraint_target: str,
+    sun_body: tuple[float, float, float] | None = None,
+) -> dict[str, Any]:
     face = sun_face.strip().upper()
-    if face not in _SUN_FACE_ROT_DEG:
-        raise ValueError(
-            f"Unsupported sun_face={sun_face!r}. Known: {sorted(_SUN_FACE_ROT_DEG)}"
-        )
     target = constraint_target.strip().lower()
     if target not in {"velocity", "nadir"}:
         raise ValueError(
             f"constraint_target must be velocity|nadir, got {constraint_target!r}"
         )
-    rot = _SUN_FACE_ROT_DEG[face]
+    if sun_body is None:
+        if face not in _SUN_FACE_ROT_DEG:
+            raise ValueError(
+                f"Unsupported sun_face={sun_face!r}. Known: {sorted(_SUN_FACE_ROT_DEG)}"
+            )
+        rot = _SUN_FACE_ROT_DEG[face]
+    else:
+        if not face:
+            raise ValueError("sun_face label is required when sun_body is set")
+        rot = rotations_for_body_sun(sun_body)
     eff = effective_body_axes(
         pointing_vec=_POINTING_VEC,
         constraint_vec=_CONSTRAINT_VEC,
@@ -221,7 +269,12 @@ def apply_catalog_row_to_orbit(
     if not sun_face or not constraint_target:
         raise ValueError(f"{name}: sun_face and constraint_target are required")
 
-    recipe = attitude_recipe(sun_face=sun_face, constraint_target=constraint_target)
+    sun_body = sun_body_from_row(row)
+    recipe = attitude_recipe(
+        sun_face=sun_face,
+        constraint_target=constraint_target,
+        sun_body=sun_body,
+    )
     if constraint_face and constraint_face != recipe["expected_constraint_face"]:
         msg = (
             f"{name}: constraint_face={constraint_face} does not match sun_face "
@@ -317,6 +370,7 @@ def create_or_update_orbit(
     recipe = attitude_recipe(
         sun_face=_cell_str(row.get("sun_face")),
         constraint_target=_cell_str(row.get("constraint_target")),
+        sun_body=sun_body_from_row(row),
     )
     _log(
         f"{'[dry-run] ' if dry_run else ''}"
