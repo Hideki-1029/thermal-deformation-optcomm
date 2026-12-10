@@ -1,0 +1,17 @@
+{
+  "model_id": "internal_zy_mirror",
+  "spec_path": "inputs\\spacecraft_models\\internal_zy_mirror.yaml",
+  "spec_hash": "878d9f032efbde1e39dd478149300030f7f5df405526ef52143830ac704b222f",
+  "model_hash": "878d9f032efbde1e39dd478149300030f7f5df405526ef52143830ac704b222f",
+  "case_id": "8,4",
+  "lifecycle": "scratch",
+  "inputs": {
+    "dwg": "C:\\Users\\Hide\\v2_Thermal_Desktop_Models\\research_thermal_model_internal_zy_mirror\\research_thermal_model_internal_zy_mirror.dwg",
+    "spec": "inputs\\spacecraft_models\\internal_zy_mirror.yaml"
+  },
+  "outputs": {
+    "femap_root": "C:\\Users\\Hide\\Femap\\research_model_internal_zy_mirror",
+    "staging": "C:\\Users\\Hide\\Femap\\research_model_internal_zy_mirror\\_td_mapper_staging"
+  },
+  "created_at": "2026-12-10T10:42:25+09:00"
+}

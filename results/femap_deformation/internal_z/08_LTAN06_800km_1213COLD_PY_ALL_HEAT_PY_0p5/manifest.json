@@ -1,0 +1,16 @@
+{
+  "model_id": "internal_z",
+  "spec_path": "inputs\\spacecraft_models\\internal_z.yaml",
+  "spec_hash": "00d377e99b5e3becad351f8dbcf855b96d4f4e4e5f0f5bf5cf0f23334cdb60f9",
+  "model_hash": "00d377e99b5e3becad351f8dbcf855b96d4f4e4e5f0f5bf5cf0f23334cdb60f9",
+  "case_id": "08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5",
+  "lifecycle": "scratch",
+  "inputs": {
+    "sinda": "C:\\Users\\Hide\\Femap\\research_model_internal_z\\08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5",
+    "spec": "inputs\\spacecraft_models\\internal_z.yaml"
+  },
+  "outputs": {
+    "los_angles": "C:\\Users\\Hide\\repository\\thermal-deformation-optcomm\\results\\femap_deformation\\internal_z\\08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5\\los_angles.csv"
+  },
+  "created_at": "2026-12-08T19:21:45+09:00"
+}
