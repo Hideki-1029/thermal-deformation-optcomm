@@ -1,0 +1,16 @@
+{
+  "model_id": "internal_zy_mirror",
+  "spec_path": "inputs\\spacecraft_models\\internal_zy_mirror.yaml",
+  "spec_hash": "878d9f032efbde1e39dd478149300030f7f5df405526ef52143830ac704b222f",
+  "model_hash": "878d9f032efbde1e39dd478149300030f7f5df405526ef52143830ac704b222f",
+  "case_id": "08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5",
+  "lifecycle": "scratch",
+  "inputs": {
+    "sinda": "C:\\Users\\Hide\\Femap\\research_model_internal_zy_mirror\\08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5",
+    "spec": "inputs\\spacecraft_models\\internal_zy_mirror.yaml"
+  },
+  "outputs": {
+    "los_angles": "C:\\Users\\Hide\\repository\\thermal-deformation-optcomm\\results\\femap_deformation\\internal_zy_mirror\\08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5\\los_angles.csv"
+  },
+  "created_at": "2026-12-10T11:13:28+09:00"
+}

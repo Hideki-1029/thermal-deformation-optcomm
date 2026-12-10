@@ -1,0 +1,371 @@
+# internal_zy with the XZ rib mirrored about y = 0.30 m.
+# The rib is at y = 0.175 m, from z = 0.397 m to PZ (z = 0.995 m), and
+# spans the full X width. Its low-z edge lies on PANEL_INT. STT occupies
+# y = 0.275-0.325 m, so the rib is not on the bus centerline.
+
+name: internal_zy_mirror
+# Rows in cases/case_matrix.xlsx are labeled baseline_bus. This is the
+# case-table id, separate from a saved revision such as B0_hand_equivalent.
+case_model: baseline_bus
+
+outputs:
+  thermal_dwg: C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_mirror\research_thermal_model_internal_zy_mirror.dwg
+  structural_dir: C:\Users\Hide\Femap\research_model_internal_zy_mirror
+
+shell:
+  x_m: 0.59
+  y_m: 0.60
+  z_m: 0.99
+  thickness_m: 0.01
+  divisions: 5
+  # TD rectangle NodePositions. EDGE puts the 5 nodes on 0, 0.25, 0.5, 0.75, 1.
+  node_positions: EDGE
+  # Structural nodes along each edge. Thermal divisions stay at 5.
+  # 58 gives 19496 shell nodes plus 2 LOS nodes. Student Femap cap is 32000.
+  structural_divisions: 58
+  # Edges of an internal panel that are not tied to another panel use this
+  # count. A tied edge uses the other panel's nodes so the joint can share them.
+  structural_divisions_internal: 58
+
+thermal:
+  initial_temp_c: 20.0
+  inside_optical: Black
+  shell_layer: STR
+  component_link_layer: COMM
+  analysis_group: BASE
+  analysis_sides: BOTH
+  edge_conductance_symbol: panel_edge_conductance_per_mm
+  edge_conductance_w_per_k: 2.5
+  # Search distance for both edge and face contactors. The 0.1 mm face gap
+  # and the separate panel-edge nodes both sit inside this 1 mm tolerance.
+  contactor_tol_m: 0.001
+  contact_divisions: 10
+  # Face contactors need the solid off the panel. Edge contactors join panels
+  # that keep their own edge nodes.
+  face_gap_m: 0.0001
+
+# Names, colors, and on/off state copied from research_thermal_model.dwg.
+layers:
+  - {name: Conductors, color: 8, frozen: true, is_off: false}
+  - {name: RightSide, color: 8, frozen: true, is_off: false}
+  - {name: RADCAD_POST, color: 8, frozen: true, is_off: true}
+  - {name: RADCAD_ORBIT, color: 8, frozen: true, is_off: true}
+  - {name: AOCS, color: 10, frozen: false, is_off: false}
+  - {name: STR, color: 160, frozen: false, is_off: false}
+  - {name: COMM, color: 202, frozen: false, is_off: false}
+  - {name: RADCAD_RAYS, color: 8, frozen: false, is_off: false}
+  - {name: Orienters, color: 65, frozen: true, is_off: false}
+  - {name: DUMMY, color: 116, frozen: false, is_off: false}
+  - {name: POWER, color: 30, frozen: false, is_off: false}
+  - {name: PROP, color: 210, frozen: false, is_off: false}
+  - {name: FF, color: 90, frozen: false, is_off: false}
+  - {name: DEPLOYMENT, color: 174, frozen: false, is_off: false}
+  - {name: THERMAL, color: 20, frozen: false, is_off: false}
+  - {name: HOLE, color: 19, frozen: false, is_off: false}
+  - {name: MIS, color: 94, frozen: false, is_off: false}
+
+material:
+  name: A5052
+  conductivity_w_per_m_k: 137.0
+  density_kg_per_m3: 2680.0
+  specific_heat_j_per_kg_k: 900.0
+  elastic_modulus_pa: 7.0327e10
+  poisson_ratio: 0.33
+  thermal_expansion_1_per_c: 2.376e-5
+  structural_density_kg_per_m3: 2685.002
+  reference_temperature_c: 23.9
+
+# Hand-model solid materials. The generated drawing's A5052 record is the
+# empty 1/1/1 placeholder, so LCT and STT use A5052_generated with these
+# numbers. PCDU and PROP records are created under the hand names. Existing
+# library records are not rewritten.
+component_materials:
+  A5052:
+    conductivity_w_per_m_k: 137.0
+    density_kg_per_m3: 2680.0
+    specific_heat_j_per_kg_k: 900.0
+  CHIEF_POWER_PCDU:
+    conductivity_w_per_m_k: 137.0
+    density_kg_per_m3: 457.5609756097561
+    specific_heat_j_per_kg_k: 900.0
+  CHIEF_FF_THRUSTER:
+    conductivity_w_per_m_k: 1.7
+    density_kg_per_m3: 2000.0
+    specific_heat_j_per_kg_k: 1711.63
+
+optics:
+  CHIEF_BlackPaint:
+    alpha: 0.92
+    epsilon: 0.85
+  Black:
+    alpha: 0.974
+    epsilon: 0.92
+  PANEL_MZ:
+    alpha: 0.15
+    epsilon: 0.038
+    alpha_symbol: MZ_alpha
+    epsilon_symbol: MZ_ips
+  PANEL_PZ:
+    alpha: 0.15
+    epsilon: 0.038
+    alpha_symbol: PZ_alpha
+    epsilon_symbol: PZ_ips
+  PANEL_MX:
+    alpha: 0.15
+    epsilon: 0.038
+    alpha_symbol: MX_alpha
+    epsilon_symbol: MX_ips
+  PANEL_PX:
+    alpha: 0.15
+    epsilon: 0.038
+    alpha_symbol: PX_alpha
+    epsilon_symbol: PX_ips
+  PANEL_MY:
+    alpha: 0.974
+    epsilon: 0.92
+    alpha_symbol: MY_alpha
+    epsilon_symbol: MY_ips
+  PANEL_PY:
+    alpha: 0.15
+    epsilon: 0.038
+    alpha_symbol: PY_alpha
+    epsilon_symbol: PY_ips
+
+# origin is the (u,v)=(0,0) corner. x_dir / y_dir are unit vectors.
+# size_x is along x_dir, size_y along y_dir. Cross product points outward.
+# internal: true is a panel inside the box. An edge that lies on another
+# panel shares that panel's structural nodes. Both optical sides use
+# thermal.inside_optical.
+panels:
+  - name: PANEL_MZ
+    origin_m: [0.005, 0.6, 0.005]
+    x_dir: [1, 0, 0]
+    y_dir: [0, -1, 0]
+    size_x_m: 0.59
+    size_y_m: 0.60
+    size_x_symbol: sat_size_x
+    size_y_symbol: sat_size_y
+    outside_optical: PANEL_MZ
+  - name: PANEL_PZ
+    origin_m: [0.005, 0.0, 0.995]
+    x_dir: [1, 0, 0]
+    y_dir: [0, 1, 0]
+    size_x_m: 0.59
+    size_y_m: 0.60
+    size_x_symbol: sat_size_x
+    size_y_symbol: sat_size_y
+    outside_optical: PANEL_PZ
+  - name: PANEL_MX
+    origin_m: [0.005, 0.0, 0.005]
+    x_dir: [0, 0, 1]
+    y_dir: [0, 1, 0]
+    size_x_m: 0.99
+    size_y_m: 0.60
+    size_x_symbol: sat_size_z
+    size_y_symbol: sat_size_y
+    outside_optical: PANEL_MX
+  - name: PANEL_PX
+    origin_m: [0.595, 0.6, 0.005]
+    x_dir: [0, 0, 1]
+    y_dir: [0, -1, 0]
+    size_x_m: 0.99
+    size_y_m: 0.60
+    size_x_symbol: sat_size_z
+    size_y_symbol: sat_size_y
+    outside_optical: PANEL_PX
+  - name: PANEL_MY
+    origin_m: [0.595, 0.0, 0.005]
+    x_dir: [0, 0, 1]
+    y_dir: [-1, 0, 0]
+    size_x_m: 0.99
+    size_y_m: 0.59
+    size_x_symbol: sat_size_z
+    size_y_symbol: sat_size_x
+    outside_optical: PANEL_MY
+  - name: PANEL_PY
+    origin_m: [0.005, 0.6, 0.005]
+    x_dir: [0, 0, 1]
+    y_dir: [1, 0, 0]
+    size_x_m: 0.99
+    size_y_m: 0.59
+    size_x_symbol: sat_size_z
+    size_y_symbol: sat_size_x
+    outside_optical: PANEL_PY
+  # XY bulkhead. Both optical sides use thermal.inside_optical.
+  # Edges lie on MX, PX, MY, and PY, clear of every component in z.
+  - name: PANEL_INT
+    internal: true
+    origin_m: [0.005, 0.0, 0.397]
+    x_dir: [1, 0, 0]
+    y_dir: [0, 1, 0]
+    size_x_m: 0.59
+    size_y_m: 0.60
+    size_x_symbol: sat_size_x
+    size_y_symbol: sat_size_y
+    outside_optical: Black
+  # XZ rib. v = 0 lies on PANEL_INT. v = 1 lies on PZ. u edges lie on MX and PX.
+  - name: PANEL_INT_Y
+    internal: true
+    origin_m: [0.005, 0.175, 0.397]
+    x_dir: [1, 0, 0]
+    y_dir: [0, 0, 1]
+    size_x_m: 0.59
+    size_y_m: 0.598
+    size_x_symbol: sat_size_x
+    size_y_symbol: int_y_span_z
+    outside_optical: Black
+
+# Panel-panel contactors are edge contactors. from_marker is the hand
+# model's From edge mask. 15 is all four edges. 10 is Along X at Y=0 and
+# Along X at Ymax, the two edges that meet MY and PY.
+edge_contactors:
+  - from: PANEL_MZ
+    to: [PANEL_MX, PANEL_PX, PANEL_MY, PANEL_PY]
+    cond_submodel: COND_PANEL_MZ
+    from_marker: 15
+  - from: PANEL_PZ
+    to: [PANEL_MX, PANEL_PX, PANEL_MY, PANEL_PY]
+    cond_submodel: COND_PANEL_PZ_PXMXPYMY
+    from_marker: 15
+  - from: PANEL_MX
+    to: [PANEL_MY, PANEL_PY]
+    cond_submodel: COND_PANEL_MX
+    from_marker: 10
+  - from: PANEL_PX
+    to: [PANEL_MY, PANEL_PY]
+    cond_submodel: COND_PANEL_PX
+    from_marker: 10
+
+components:
+  - name: LCT
+    panel: PANEL_MZ
+    mount_uv_m: [0.245, 0.35]
+    xyz_m: [0.3, 0.3, 0.0451]
+    origin_m: [0.25, 0.25, 0.0051]
+    size_m: [0.1, 0.1, 0.08]
+    layer: COMM
+    heat_w: 10.0
+    conductance_w_per_k: 0.12
+    conductance_symbol: COND_LCT_PANEL_ABS
+    los: true
+    from_marker: 16
+    ray_trace: true
+    thermo_material: A5052
+    optical: CHIEF_BlackPaint
+  - name: STT
+    panel: PANEL_PZ
+    mount_uv_m: [0.27, 0.275]
+    xyz_m: [0.3, 0.3, 0.9549]
+    origin_m: [0.275, 0.275, 0.9149]
+    size_m: [0.05, 0.05, 0.08]
+    layer: AOCS
+    heat_w: 1.5
+    conductance_w_per_k: 0.12
+    conductance_symbol: COND_STT_PANEL_ABS
+    los: true
+    from_marker: 32
+    ray_trace: true
+    thermo_material: A5052
+    optical: CHIEF_BlackPaint
+  - name: PCDU
+    panel: PANEL_MY
+    mount_uv_m: [0.5365, 0.3975]
+    xyz_m: [0.3225, 0.0596, 0.6445]
+    origin_m: [0.1975, 0.0001, 0.5415]
+    size_m: [0.25, 0.119, 0.206]
+    layer: POWER
+    heat_w: 10.0
+    conductance_w_per_k: 0.8
+    conductance_symbol: COND_PCDU_PANEL_ABS
+    los: false
+    from_marker: 4
+    ray_trace: true
+    thermo_material: CHIEF_POWER_PCDU
+    optical: CHIEF_BlackPaint
+  - name: PROP
+    panel: PANEL_PY
+    mount_uv_m: [0.0475, 0.1475]
+    xyz_m: [0.2525, 0.5499, 0.1525]
+    origin_m: [0.1525, 0.4999, 0.0525]
+    size_m: [0.2, 0.1, 0.2]
+    layer: PROP
+    heat_w: 25.0
+    conductance_w_per_k: 0.6
+    conductance_symbol: COND_PROP_PANEL_ABS
+    los: false
+    from_marker: 8
+    ray_trace: true
+    thermo_material: CHIEF_FF_THRUSTER
+    optical: CHIEF_BlackPaint
+
+# Hand model RBE3. Reference node is the LOS node. Panel nodes are the
+# four attachment nodes from research_model-0000.dat. Weight 1, panel DOF 123.
+# Point masses are the CONM2 written with those Femap elements.
+rigids:
+  - name: LCT
+    panel: PANEL_MZ
+    reference_m: [0.3, 0.3, 0.05]
+    reference_dof: [1, 2, 3, 4, 5, 6]
+    dependent_dof: [1, 2, 3]
+    weight: 1.0
+    mass_kg: 5.0
+    nodes_m:
+      - [0.335, 0.26, 0.005]
+      - [0.245, 0.26, 0.005]
+      - [0.335, 0.35, 0.005]
+      - [0.245, 0.35, 0.005]
+  - name: STT
+    panel: PANEL_PZ
+    reference_m: [0.3, 0.3, 0.95]
+    reference_dof: [1, 2, 3, 4, 5, 6]
+    dependent_dof: [1, 2, 3]
+    weight: 1.0
+    mass_kg: 2.0
+    nodes_m:
+      - [0.275, 0.29, 0.995]
+      - [0.315, 0.29, 0.995]
+      - [0.315, 0.32, 0.995]
+      - [0.275, 0.32, 0.995]
+
+# Hand set 3-2-1-fix-mini-close-STT. 20 mm triangle on PZ, off the STT center.
+constraints:
+  - panel: PANEL_PZ
+    xyz_m: [0.245, 0.26, 0.995]
+    dof: [1, 2, 3]
+  - panel: PANEL_PZ
+    xyz_m: [0.265, 0.26, 0.995]
+    dof: [2, 3]
+  - panel: PANEL_PZ
+    xyz_m: [0.245, 0.28, 0.995]
+    dof: [3]
+
+symbols:
+  - {name: sat_size_x, value: "0.59", group: structure}
+  - {name: sat_size_y, value: "0.60", group: structure}
+  - {name: sat_size_z, value: "0.99", group: structure}
+  - {name: int_y_span_z, value: "0.598", group: structure}
+  - {name: panel_edge_conductance_per_mm, value: "2.5", group: config_conductance}
+  - {name: INT_HEAT_LCT, value: "10", group: heat}
+  - {name: INT_HEAT_STT, value: "1.5", group: heat}
+  - {name: INT_HEAT_PCDU, value: "10", group: heat}
+  - {name: INT_HEAT_PROP, value: "25", group: heat}
+  - {name: IS_COMPO_LCT, value: "0", group: control}
+  - {name: IS_COMPO_STT, value: "0", group: control}
+  - {name: IS_COMPO_PCDU, value: "0", group: control}
+  - {name: IS_COMPO_PROP, value: "0", group: control}
+  - {name: COND_LCT_PANEL_ABS, value: "0.12", group: config_conductance}
+  - {name: COND_STT_PANEL_ABS, value: "0.12", group: config_conductance}
+  - {name: COND_PCDU_PANEL_ABS, value: "0.8", group: config_conductance}
+  - {name: COND_PROP_PANEL_ABS, value: "0.6", group: config_conductance}
+  - {name: MZ_alpha, value: "0.15", group: optical}
+  - {name: PZ_alpha, value: "0.15", group: optical}
+  - {name: MX_alpha, value: "0.15", group: optical}
+  - {name: PX_alpha, value: "0.15", group: optical}
+  - {name: MY_alpha, value: "0.974", group: optical}
+  - {name: PY_alpha, value: "0.15", group: optical}
+  - {name: MZ_ips, value: "0.038", group: optical}
+  - {name: PZ_ips, value: "0.038", group: optical}
+  - {name: MX_ips, value: "0.038", group: optical}
+  - {name: PX_ips, value: "0.038", group: optical}
+  - {name: MY_ips, value: "0.92", group: optical}
+  - {name: PY_ips, value: "0.038", group: optical}
