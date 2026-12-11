@@ -1,0 +1,6 @@
+# 描画・抽出は再生成できる確認用出力。研究資料の本体は親ディレクトリ。
+*.png
+*_text.txt
+source_extraction.txt
+source_pages.txt
+*_geometry.json

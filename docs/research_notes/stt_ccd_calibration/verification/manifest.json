@@ -1,0 +1,18 @@
+{
+  "document_pages": 32,
+  "chapters": 10,
+  "figures": 10,
+  "tables": 16,
+  "references": 14,
+  "input_sha256": {
+    "papers\\master_thesis\\template.typ": "ef9347e32d4e72ec36fa5d5a6a500a090f526b70d49a1cc7b4c88046cbdc7cd6",
+    "papers\\master_seminar_spring\\template.typ": "31544522876026cb83e52c1e1bd687d0d69d54e189b3ffb387b7f81760565bbe",
+    "papers\\icso\\main_en.typ": "df4d56da94280495b47b2114213b9cd844a7a8b773cb06830a7c3961e14ac08d",
+    "papers\\icso\\slides\\jp_ICSO2026_slides_takamoto.pptx": "cae7dd0738c220325ee13038629ae62279dd2323c8065d4a1bb2874978706cca",
+    "docs\\research_notes\\261204_初期捕捉における熱起因LOS誤差の定式化.md": "1d6c1cc548117eda0fcd7c315e41a31645ea63495487d5b33941569960a1d15a",
+    "docs\\research_notes\\261204_草野さん提案_CCD補正_ロードマップ.md": "a3b163580317ffef0d1b2d438587b8f30ef58a0464b67a1d507f3eab3aef4aef",
+    "docs\\research_notes\\261207_STT_CCD星観測による熱ひずみ適応補正_先行研究と実現可能性.md": "0229f6c1153d7b242e122ac473e43a0aaab9cdaed815d7584989e52557c6010a",
+    "docs\\research_notes\\261202_熱LOS予測式.md": "d4430ae5fe4aa47adda50651f523d7fd84c29de6097af432aa63af8fe73d5434"
+  },
+  "pdf_sha256": "c0cb43bc45267f90a9853ebfab28720f3bb290e77d7928dbede8d95f35885625"
+}
