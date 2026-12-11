@@ -1,0 +1,35 @@
+# internal_zy_c1 heat cases. One TD drawing and one Femap file.
+# Order matches docs/research_notes/261210_internal_zy_c1_発熱ケース追加計画.md
+spec: inputs/spacecraft_models/internal_zy_c1.yaml
+template_case: 8
+cases:
+  - 27
+  - 28
+  - 29
+  - 30
+  - 31
+  - 32
+  - 33
+  - 34
+  - 35
+  - 36
+  - 37
+  - 38
+  - 39
+  - 40
+  - 41
+  - 42
+  - 53
+  - 43
+  - 44
+  - 45
+  - 46
+  - 47
+  - 48
+  - 49
+  - 50
+  - 51
+  - 52
+  - 13
+  - 14
+  - 15

@@ -475,7 +475,7 @@ def _process_command_lines(image: str) -> dict[int, str]:
     script = (
         "Get-CimInstance Win32_Process -Filter \"Name='"
         + image
-        + "'\" | ForEach-Object { '{0}`t{1}' -f $_.ProcessId, $_.CommandLine }"
+        + "'\" | ForEach-Object { $_.ProcessId.ToString() + [char]9 + [string]$_.CommandLine }"
     )
     try:
         out = subprocess.check_output(

@@ -84,13 +84,17 @@ def case_orbit_rows(
     orbit_catalog: Path = DEFAULT_ORBIT_CATALOG,
     *,
     model_id: str | None = None,
+    model_ids: list[str] | None = None,
 ) -> list[Any]:
     """Catalog rows for the orbits named by the selected case-matrix rows."""
     import pandas as pd
 
     frame = pd.read_excel(case_matrix, sheet_name="case_matrix")
-    if model_id is not None:
-        frame = select_case_rows(frame, model_id)
+    if model_id is not None or model_ids:
+        ids = list(model_ids or [])
+        if model_id and model_id not in ids:
+            ids.insert(0, model_id)
+        frame = select_case_rows(frame, *ids)
     names: list[str] = []
     seen: set[str] = set()
     if "orbit_case" in frame.columns:
@@ -138,7 +142,10 @@ def add_case_sets(
 
     frame = pd.read_excel(case_matrix, sheet_name="case_matrix")
     if model_id is not None:
-        frame = select_case_rows(frame, model_id)
+        ids = [model_id]
+        if spec.name and spec.name not in ids:
+            ids.append(spec.name)
+        frame = select_case_rows(frame, *ids)
     optical = load_optical_catalog(optical_yaml)
     periods = load_orbit_period_map(orbit_catalog)
     written = 0
