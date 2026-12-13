@@ -1,0 +1,17 @@
+﻿ if n==4:
+  from build_first4 import text
+  from pptx.dml.color import RGBColor
+  pos(29,x=19.39);pos(5,w=18.15);pos(7,x=3.89);pos(8,x=3.89);pos(6,x=1.22)
+  for label,x,y,w,h,color in [('走査範囲',19.44,1.56,2.14,.62,'BC6500'),('補正後の\n走査範囲',23.56,1.94,2.54,1.1,'C62929'),('不確定領域',22.64,3.79,2.91,.66,'00805A')]:
+   t=text(l,label,x,y,w,h,28,color,True,PP_ALIGN.CENTER);tight(t);t.fill.solid();t.fill.fore_color.rgb=RGBColor.from_string('FFFFFF')
+ if n==8:
+  for i in (59,60,29,30,31):
+   el=obj(i)._element;el.getparent().append(el)
+  pos(30,12.49,10.04,1.72,.62)
+  pos(29,11.02,9.67,1.24,.62)
+ if n==17:
+  for s in l.shapes:
+   if s.has_chart:
+    root=s.chart._chartSpace
+    root.xpath('.//c:gapWidth')[0].set('val','27')
+    mods[names[id(s.chart.part)]]=s.chart.part.blob

@@ -1,0 +1,11 @@
+{
+  "backup": "C:\\Users\\hidek\\repository\\thermal-deformation-optcomm\\papers\\issl_seminar\\20261214_labseminar\\_work\\before_merge_model_20261213_220130.pptx",
+  "source_sha256": "d929bdcc531c8b03745f2cd110bcc7700d780124045e8be3a0e088b7195dbd3e",
+  "candidate": "C:\\Users\\hidek\\repository\\thermal-deformation-optcomm\\papers\\issl_seminar\\20261214_labseminar\\_work\\merged_model_candidate.pptx",
+  "modified": [
+    "ppt/_rels/presentation.xml.rels",
+    "ppt/notesSlides/notesSlide25.xml",
+    "ppt/presentation.xml",
+    "ppt/slides/slide27.xml"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "backup": "C:\\Users\\hidek\\repository\\thermal-deformation-optcomm\\papers\\issl_seminar\\20261214_labseminar\\_work\\before_effect_results_20261213_222658.pptx",
+  "source_sha256": "7641172c6d50d12fadcc6f0102c85914ef872d4c0133bf10f922d827cf260c8b",
+  "candidate": "C:\\Users\\hidek\\repository\\thermal-deformation-optcomm\\papers\\issl_seminar\\20261214_labseminar\\_work\\effect_results_candidate.pptx",
+  "modified": [
+    "[Content_Types].xml",
+    "ppt/_rels/presentation.xml.rels",
+    "ppt/notesSlides/_rels/notesSlide7.xml.rels",
+    "ppt/notesSlides/_rels/notesSlide8.xml.rels",
+    "ppt/notesSlides/_rels/notesSlide9.xml.rels",
+    "ppt/notesSlides/notesSlide7.xml",
+    "ppt/notesSlides/notesSlide8.xml",
+    "ppt/notesSlides/notesSlide9.xml",
+    "ppt/presentation.xml",
+    "ppt/slides/_rels/slide7.xml.rels",
+    "ppt/slides/_rels/slide8.xml.rels",
+    "ppt/slides/_rels/slide9.xml.rels",
+    "ppt/slides/slide7.xml",
+    "ppt/slides/slide8.xml",
+    "ppt/slides/slide9.xml"
+  ],
+  "added": [
+    "ppt/charts/_rels/chart4.xml.rels",
+    "ppt/charts/_rels/chart5.xml.rels",
+    "ppt/charts/_rels/chart6.xml.rels",
+    "ppt/charts/_rels/chart7.xml.rels",
+    "ppt/charts/chart4.xml",
+    "ppt/charts/chart5.xml",
+    "ppt/charts/chart6.xml",
+    "ppt/charts/chart7.xml",
+    "ppt/embeddings/Microsoft_Excel_Sheet1.xlsx",
+    "ppt/embeddings/Microsoft_Excel_Sheet2.xlsx",
+    "ppt/embeddings/Microsoft_Excel_Sheet3.xlsx",
+    "ppt/embeddings/Microsoft_Excel_Sheet4.xlsx",
+    "ppt/notesSlides/_rels/notesSlide25.xml.rels",
+    "ppt/notesSlides/_rels/notesSlide26.xml.rels",
+    "ppt/notesSlides/notesSlide25.xml",
+    "ppt/notesSlides/notesSlide26.xml",
+    "ppt/slides/_rels/slide27.xml.rels",
+    "ppt/slides/_rels/slide28.xml.rels",
+    "ppt/slides/slide27.xml",
+    "ppt/slides/slide28.xml"
+  ],
+  "raw_core_median": 1130.8613805606415,
+  "raw_direct_median": 173.63992097500156,
+  "raw_oblique_median": 1145.7970662643952,
+  "raw_adjacent_mean": {
+    "x": 2.4492728863161295,
+    "y": 89.14998709224065
+  }
+}
