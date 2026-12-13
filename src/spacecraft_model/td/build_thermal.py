@@ -142,7 +142,10 @@ def build_thermal(
             _heat_load(td, opentd, spec, component, created[component.name])
         from .case_sets import add_case_sets, add_orbits, case_orbit_rows, load_radiation_spec
 
-        orbit_rows = case_orbit_rows(model_id=spec.case_model)
+        orbit_model_ids = [spec.case_model]
+        if spec.name and spec.name not in orbit_model_ids:
+            orbit_model_ids.append(spec.name)
+        orbit_rows = case_orbit_rows(model_ids=orbit_model_ids)
         n_orbits = add_orbits(td, opentd, orbit_rows)
         radiation = load_radiation_spec()
         n_cases = add_case_sets(td, opentd, spec, radiation, model_id=spec.case_model)

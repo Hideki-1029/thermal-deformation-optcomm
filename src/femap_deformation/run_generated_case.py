@@ -222,10 +222,20 @@ def _rebuild_cases(app, analysis_id: int) -> int:
 
 
 def _latest_deck(case_dir: Path) -> Path:
-    decks = sorted(case_dir.glob("research_model*.dat"), key=lambda path: path.stat().st_mtime)
+    """Newest Nastran deck in the case folder.
+
+    The deck stem follows the open modfem file name. A working copy such as
+    ``internal_zy_c1_rib_validation.modfem`` writes
+    ``internal_zy_c1_rib_validation-0000.dat``, not ``research_model*.dat``.
+    """
+    decks = [
+        path
+        for path in case_dir.glob("*.dat")
+        if path.name != "temperatures.dat" and not path.name.endswith("-auth.dat")
+    ]
     if not decks:
         raise FemapComError(f"No Nastran deck in {case_dir}")
-    return decks[-1]
+    return max(decks, key=lambda path: path.stat().st_mtime)
 
 
 def _deck_finished(deck: Path) -> bool:
@@ -317,6 +327,7 @@ def _publish(
     case_id: str = CASE_ID,
     model_id: str | None = None,
     spec_path: Path | None = None,
+    skip_hand_compare: bool = False,
 ) -> dict[str, float]:
     if entity_count(app, FT_OUT_CASE) < len(times):
         deck = _latest_deck(case_dir)
@@ -355,8 +366,17 @@ def _publish(
     motion.insert(1, "time_s", times)
     result_dir.mkdir(parents=True, exist_ok=True)
     motion.to_csv(result_dir / "los_angles.csv", index=False)
-    compared = compare_los(motion, hand_los, result_dir / "los_compare.csv")
-    summary = _summary(compared)
+    if skip_hand_compare or not hand_los.is_file():
+        print(f"  generated LOS only ({len(motion)} rows)", flush=True)
+        summary = {"n": float(len(motion))}
+        for column in _LOS_COLUMNS:
+            if column not in motion.columns:
+                continue
+            values = motion[column].to_numpy(dtype=float)
+            summary[f"generated_rms_{column}"] = float(np.sqrt(np.mean(np.square(values))))
+    else:
+        compared = compare_los(motion, hand_los, result_dir / "los_compare.csv")
+        summary = _summary(compared)
     pd.Series(summary).to_csv(result_dir / "los_summary.csv", header=["value"])
     if model_id and spec_path is not None:
         write_manifest(
@@ -385,6 +405,7 @@ def run_case(
     model_id: str | None = None,
     spec_path: Path | None = None,
     modfem: Path | None = None,
+    skip_hand_compare: bool = False,
 ) -> dict[str, float]:
     case_dir = structural_dir / case_id
     if tag:
@@ -405,6 +426,7 @@ def run_case(
             case_id=case_id,
             model_id=model_id,
             spec_path=spec_path,
+            skip_hand_compare=skip_hand_compare,
         )
 
     if (
@@ -446,6 +468,7 @@ def run_case(
         case_id=case_id,
         model_id=model_id,
         spec_path=spec_path,
+        skip_hand_compare=skip_hand_compare,
     )
 
 
@@ -456,7 +479,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--case", default=CASE_ID)
     parser.add_argument("--sinda-out", type=Path, default=None)
     parser.add_argument("--structural-dir", type=Path, default=DEFAULT_STRUCTURAL_DIR)
+    parser.add_argument(
+        "--modfem",
+        type=Path,
+        default=None,
+        help="Open this Femap file. The default is research_model_generated.modfem in the structural directory.",
+    )
     parser.add_argument("--hand-los", type=Path, default=None)
+    parser.add_argument(
+        "--skip-hand-compare",
+        action="store_true",
+        help="Write generated LOS only. Also used automatically when the hand LOS file is missing.",
+    )
     parser.add_argument("--timeout-sec", type=float, default=7200.0)
     parser.add_argument(
         "--resume",
@@ -478,10 +512,12 @@ def main(argv: list[str] | None = None) -> int:
     spec = load_spec(args.spec) if args.spec or args.model_id else None
     model_id = args.model_id or (spec.name if spec is not None else None)
     structural_dir = args.structural_dir
-    modfem = None
-    if spec is not None:
-        if args.structural_dir == DEFAULT_STRUCTURAL_DIR:
-            structural_dir = spec.structural_dir
+    modfem = args.modfem
+    if spec is not None and args.structural_dir == DEFAULT_STRUCTURAL_DIR and modfem is None:
+        structural_dir = spec.structural_dir
+    if modfem is not None and args.structural_dir == DEFAULT_STRUCTURAL_DIR:
+        structural_dir = modfem.parent
+    if modfem is None:
         modfem = existing_modfem(structural_dir)
     sinda_out = args.sinda_out or (
         DEFAULT_SINDA.parent / f"{args.case}.out"
@@ -501,6 +537,7 @@ def main(argv: list[str] | None = None) -> int:
         model_id=model_id,
         spec_path=spec.source if spec is not None else None,
         modfem=modfem,
+        skip_hand_compare=args.skip_hand_compare,
     )
     for key, value in summary.items():
         print(f"{key}: {value:.6g}", flush=True)

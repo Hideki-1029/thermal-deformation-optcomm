@@ -79,16 +79,21 @@ def run_manifest(
     }
 
 
-def select_case_rows(frame: Any, model_id: str) -> Any:
-    """Keep shared rows and rows labeled with this spacecraft model.
+def select_case_rows(frame: Any, *model_ids: str) -> Any:
+    """Keep shared rows and rows labeled with one of these spacecraft models.
 
     A blank ``spacecraft_model`` cell is a case definition shared by models.
-    A filled cell belongs to that model only.
+    A filled cell belongs to that model only. Pass every id that should be
+    included. ``internal_zy_c1`` rows stay out of a ``baseline_bus`` build
+    unless that name is passed too.
     """
+    if not model_ids:
+        raise ValueError("select_case_rows requires at least one model id")
     if "spacecraft_model" not in frame.columns:
         raise ValueError("case matrix has no spacecraft_model column")
     labels = frame["spacecraft_model"].map(_cell)
-    return frame.loc[(labels == "") | (labels == model_id)].copy()
+    wanted = set(model_ids)
+    return frame.loc[(labels == "") | labels.isin(wanted)].copy()
 
 
 def split_result_path(path: Path) -> tuple[str | None, str]:

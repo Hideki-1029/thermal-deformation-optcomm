@@ -163,6 +163,31 @@ columns:
     unit: W
     description: PCDU internal heat load.
 
+  compo_bat:
+    required: false
+    unit: "-"
+    description: IS_COMPO_BAT. 0 or 1. Blank keeps the template. 0 zeros the heat and leaves the solid.
+
+  compo_obc:
+    required: false
+    unit: "-"
+    description: IS_COMPO_OBC. 0 or 1. Blank keeps the template.
+
+  compo_tx:
+    required: false
+    unit: "-"
+    description: IS_COMPO_TX. 0 or 1. Blank keeps the template.
+
+  compo_rw:
+    required: false
+    unit: "-"
+    description: IS_COMPO_RW. 0 or 1. Blank keeps the template.
+
+  compo_gyro:
+    required: false
+    unit: "-"
+    description: IS_COMPO_GYRO. 0 or 1. Blank keeps the template.
+
   stt_location:
     required: false
     unit: "-"

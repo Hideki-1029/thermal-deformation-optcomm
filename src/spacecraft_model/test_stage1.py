@@ -80,6 +80,7 @@ def test_generated_cases_request_catalog_orbits():
         "LTAN06_800km_1213COLD_MX_SUN",
         "LTAN06_800km_HOT_MY_SUN",
         "LTAN18_693km_SENTINEL1_MY_SUN",
+        "LTAN06_800km_1213COLD_PXPY_SUN",
     ]
 
 
@@ -88,7 +89,11 @@ def test_baseline_spec_selects_the_existing_case_rows():
     frame = pd.read_excel(REPO_ROOT / "cases" / "case_matrix.xlsx", sheet_name="case_matrix")
     selected = select_case_rows(frame, spec.case_model)
     assert spec.case_model == "baseline_bus"
-    assert len(selected) == len(frame)
+    labels = frame["spacecraft_model"].map(
+        lambda value: "" if pd.isna(value) else str(value).strip()
+    )
+    expected = frame.loc[(labels == "") | (labels == spec.case_model)]
+    assert selected["case_id"].tolist() == expected["case_id"].tolist()
 
 
 def test_case_matrix_filter_keeps_shared_rows_and_this_model_only():
@@ -100,6 +105,17 @@ def test_case_matrix_filter_keeps_shared_rows_and_this_model_only():
     )
     selected = select_case_rows(frame, "generated_bus")
     assert selected["case_id"].tolist() == ["04", "05"]
+
+
+def test_select_case_rows_keeps_each_named_model():
+    frame = pd.DataFrame(
+        {
+            "case_id": ["a", "b", "c"],
+            "spacecraft_model": ["baseline_bus", "internal_zy_c1", "other"],
+        }
+    )
+    selected = select_case_rows(frame, "baseline_bus", "internal_zy_c1")
+    assert selected["case_id"].tolist() == ["a", "b"]
 
 
 def test_same_case_id_uses_separate_model_directories(tmp_path: Path):

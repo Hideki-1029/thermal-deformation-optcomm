@@ -29,6 +29,16 @@ _HEAT_SYMBOLS = {
     "pcdu_heat_w": "INT_HEAT_PCDU",
 }
 
+# Extra thermal solids. Blank cells keep the template flag. 0 and 1 are written.
+# OFF is IS_COMPO_*=0, which zeros IS_COMPO*INT_HEAT and leaves the solid in place.
+_COMPO_FLAG_COLUMNS = {
+    "compo_bat": "BAT",
+    "compo_obc": "OBC",
+    "compo_tx": "TX",
+    "compo_rw": "RW",
+    "compo_gyro": "GYRO",
+}
+
 _COMPO_FLAGS = {
     "ALL_HEAT": {"LCT": 1, "STT": 1, "PROP": 1, "PCDU": 1},
     "ZERO_HEAT": {"LCT": 0, "STT": 0, "PROP": 0, "PCDU": 0},
@@ -179,11 +189,13 @@ def build_symbol_overrides_from_row(
     ------
     - Non-zero ``*_heat_w`` → ``INT_HEAT_*``
     - Zero ``*_heat_w`` → skip (keep template nominal W; OFF is ``IS_COMPO_*=0``)
-    - ``power_mode`` → ``IS_COMPO_*``
-    - Without ``sun_body``, only ``sun_direction_body`` ``Opt_{face}`` is overridden.
-    - With ``sun_body``, every ``Opt_{face}`` on the row is written, so the
-      template case's coatings are not left on the unlit faces. The vector
-      must still illuminate at least one panel.
+    - ``power_mode`` → ``IS_COMPO_*`` for LCT, STT, PROP, and PCDU
+    - ``compo_bat`` / ``compo_obc`` / ``compo_tx`` / ``compo_rw`` / ``compo_gyro``
+      → ``IS_COMPO_*``. ``0`` is written. A blank cell does not override.
+    - Every non-blank ``Opt_{face}`` is written, including the face opposite
+      the sun. A face-normal MY case does not otherwise turn PY from the
+      template alodine into Black.
+    - With ``sun_body``, the vector must still illuminate at least one panel.
     """
     overrides: dict[str, str] = {}
     comments: dict[str, str] = {}
@@ -200,12 +212,17 @@ def build_symbol_overrides_from_row(
         for compo, flag in flags.items():
             overrides[f"IS_COMPO_{compo}"] = str(flag)
 
+    for column, compo in _COMPO_FLAG_COLUMNS.items():
+        if column not in row.index or pd.isna(row[column]):
+            continue
+        flag = int(float(row[column]))
+        if flag not in (0, 1):
+            raise ValueError(f"{column} must be 0 or 1, got {row[column]!r}")
+        overrides[f"IS_COMPO_{compo}"] = str(flag)
+
     if sun_body is not None:
         illuminated_panel_faces(sun_body)
-        faces = [name for name, _normal in _PANEL_NORMALS]
-    else:
-        sun_face = str(row.get("sun_direction_body", "") or "").strip().upper()
-        faces = [sun_face] if sun_face else []
+    faces = [name for name, _normal in _PANEL_NORMALS]
     for face in faces:
         opt_col = f"Opt_{face}"
         if opt_col not in row.index or pd.isna(row[opt_col]):
@@ -603,6 +620,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--attach-only", action="store_true", default=True)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument(
+        "--skip-existing",
+        action="store_true",
+        help="Leave a Case Set that already has this name; create the others",
+    )
+    parser.add_argument(
         "--symbols-from-matrix",
         action=argparse.BooleanOptionalAction,
         default=True,
@@ -713,6 +735,15 @@ def main(argv: list[str] | None = None) -> int:
                 sun_body=sun_bodies.get(orbit_name) if orbit_name else None,
             )
         symbol_overrides.update(cli_overrides)
+
+        if case_exists(td, group=args.group, name=case_id):
+            if args.skip_existing:
+                _log(f"\n=== skip existing {case_id} ===")
+                continue
+            raise RuntimeError(
+                f"Case Set already exists: {case_id!r} in group {args.group!r}. "
+                "Delete it in TD first, or pass --skip-existing."
+            )
 
         _log(f"\n=== create {case_id} ===")
         _log(

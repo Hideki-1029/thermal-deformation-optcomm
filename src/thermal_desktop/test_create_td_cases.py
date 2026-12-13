@@ -72,7 +72,8 @@ def test_build_overrides_all_heat_skips_nothing_nonzero():
     assert values["MY_alpha"] == "0.5"
     assert values["MY_ips"] == "0.5"
     assert comments["MY_alpha"] == "0p5"
-    assert "MX_alpha" not in values
+    assert values["MX_alpha"] == "0.15"
+    assert values["MX_ips"] == "0.038"
 
 
 def test_build_overrides_zero_heat_keeps_nominal_watts():
@@ -96,8 +97,10 @@ def test_build_overrides_zero_heat_keeps_nominal_watts():
     assert values["IS_COMPO_PCDU"] == "0"
     assert values["IS_COMPO_LCT"] == "1"
     assert values["PX_alpha"] == "0.5"
-    assert "MY_alpha" not in values
+    assert values["MY_alpha"] == "0.974"
+    assert values["MY_ips"] == "0.92"
     assert comments["PX_ips"] == "0p5"
+    assert comments["MY_alpha"] == "Black"
 
 
 def test_oblique_sun_overrides_both_lit_faces():
@@ -124,6 +127,33 @@ def test_oblique_sun_overrides_both_lit_faces():
     assert values["MY_ips"] == "0.92"
     assert comments["PX_alpha"] == "0p5"
     assert comments["MY_alpha"] == "Black"
+
+
+def test_my_sun_writes_opposite_py_black_and_zero_compo_flag():
+    row = pd.Series(
+        {
+            "power_mode": "ALL_HEAT",
+            "sun_direction_body": "MY",
+            "Opt_MY": "0p5",
+            "Opt_PY": "Black",
+            "Opt_PX": "alodine1000",
+            "Opt_MX": "alodine1000",
+            "Opt_PZ": "alodine1000",
+            "Opt_MZ": "alodine1000",
+            "compo_bat": 0,
+            "compo_obc": 1,
+        }
+    )
+    values, comments = build_symbol_overrides_from_row(row, optical=OPTICAL)
+    assert values["MY_alpha"] == "0.5"
+    assert values["PY_alpha"] == "0.974"
+    assert values["PY_ips"] == "0.92"
+    assert comments["PY_alpha"] == "Black"
+    assert values["PX_alpha"] == "0.15"
+    assert values["MZ_ips"] == "0.038"
+    assert values["IS_COMPO_BAT"] == "0"
+    assert values["IS_COMPO_OBC"] == "1"
+    assert "IS_COMPO_TX" not in values
 
 
 def test_build_overrides_half_prop_continuous_w():
