@@ -1520,3 +1520,616 @@ C:\ 空き 248.3 GiB
 $ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.thermal_desktop.run_td_cases --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --cases 15 --attach-only --skip-map
 
 exit 3221226091
+C:\ 空き 260.4 GiB。1ケースの途中で約 0.4 GiB 使い、LOS のあと op2 とデッキを消します。空きが 12 GiB 未満なら止めます。
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.thermal_desktop.create_td_cases --cases 27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,53,43,44,45,46,47,48,49,50,51,52,13,14,15 --template 8 --dwg C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\research_thermal_model_internal_zy_c1.dwg --attach-only --skip-existing
+Connecting to TD (attach_only=True) …
+  OpenTD connect mode: ATTACH_TO_TD
+  Connect() … (Ctrl+C may not interrupt native OpenTD waits)
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== skip existing 13_LTAN06_800km_1213COLD_MY_STTLCT_PROP_HEAT_MY_0p5 ===
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== skip existing 14_LTAN06_800km_1213COLD_MY_STTLCT_PCDU_HEAT_MY_0p5 ===
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== skip existing 15_LTAN06_800km_1213COLD_MY_STTLCT_HEAT_MY_0p5 ===
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 27_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 27_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black (group=transient)
+  orbit    : LTAN06_800km_1213COLD_MY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    MY_alpha: '0.974' -> '0.5'
+    MY_ips: '0.92' -> '0.5'
+    PY_alpha: '0.5' -> '0.974'
+    PY_ips: '0.5' -> '0.92'
+  created OK: 27_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 28_LTAN06_800km_1213COLD_MY_STTLCT_PCDU_HEAT_MY_0p5_PY_Black ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 28_LTAN06_800km_1213COLD_MY_STTLCT_PCDU_HEAT_MY_0p5_PY_Black (group=transient)
+  orbit    : LTAN06_800km_1213COLD_MY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_PROP: '1' -> '0'
+    MY_alpha: '0.974' -> '0.5'
+    MY_ips: '0.92' -> '0.5'
+    PY_alpha: '0.5' -> '0.974'
+    PY_ips: '0.5' -> '0.92'
+  created OK: 28_LTAN06_800km_1213COLD_MY_STTLCT_PCDU_HEAT_MY_0p5_PY_Black
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 29_LTAN06_800km_1213COLD_MY_STTLCT_PROP_HEAT_MY_0p5_PY_Black ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 29_LTAN06_800km_1213COLD_MY_STTLCT_PROP_HEAT_MY_0p5_PY_Black (group=transient)
+  orbit    : LTAN06_800km_1213COLD_MY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_PCDU: '1' -> '0'
+    MY_alpha: '0.974' -> '0.5'
+    MY_ips: '0.92' -> '0.5'
+    PY_alpha: '0.5' -> '0.974'
+    PY_ips: '0.5' -> '0.92'
+  created OK: 29_LTAN06_800km_1213COLD_MY_STTLCT_PROP_HEAT_MY_0p5_PY_Black
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 30_LTAN06_800km_1213COLD_MY_STTLCT_HEAT_MY_0p5_PY_Black ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 30_LTAN06_800km_1213COLD_MY_STTLCT_HEAT_MY_0p5_PY_Black (group=transient)
+  orbit    : LTAN06_800km_1213COLD_MY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_PROP: '1' -> '0'
+    IS_COMPO_PCDU: '1' -> '0'
+    MY_alpha: '0.974' -> '0.5'
+    MY_ips: '0.92' -> '0.5'
+    PY_alpha: '0.5' -> '0.974'
+    PY_ips: '0.5' -> '0.92'
+  created OK: 30_LTAN06_800km_1213COLD_MY_STTLCT_HEAT_MY_0p5_PY_Black
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 31_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_OFF ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 31_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_OFF (group=transient)
+  orbit    : LTAN06_800km_1213COLD_PY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_BAT: '1' -> '0'
+    IS_COMPO_OBC: '1' -> '0'
+    IS_COMPO_TX: '1' -> '0'
+    IS_COMPO_RW: '1' -> '0'
+    IS_COMPO_GYRO: '1' -> '0'
+  created OK: 31_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_OFF
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 32_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_OFF ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 32_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_OFF (group=transient)
+  orbit    : LTAN06_800km_1213COLD_MY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_BAT: '1' -> '0'
+    IS_COMPO_OBC: '1' -> '0'
+    IS_COMPO_TX: '1' -> '0'
+    IS_COMPO_RW: '1' -> '0'
+    IS_COMPO_GYRO: '1' -> '0'
+    MY_alpha: '0.974' -> '0.5'
+    MY_ips: '0.92' -> '0.5'
+    PY_alpha: '0.5' -> '0.974'
+    PY_ips: '0.5' -> '0.92'
+  created OK: 32_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_OFF
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 33_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_BAT ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 33_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_BAT (group=transient)
+  orbit    : LTAN06_800km_1213COLD_PY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_OBC: '1' -> '0'
+    IS_COMPO_TX: '1' -> '0'
+    IS_COMPO_RW: '1' -> '0'
+    IS_COMPO_GYRO: '1' -> '0'
+  created OK: 33_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_BAT
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 34_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_BAT ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 34_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_BAT (group=transient)
+  orbit    : LTAN06_800km_1213COLD_MY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_OBC: '1' -> '0'
+    IS_COMPO_TX: '1' -> '0'
+    IS_COMPO_RW: '1' -> '0'
+    IS_COMPO_GYRO: '1' -> '0'
+    MY_alpha: '0.974' -> '0.5'
+    MY_ips: '0.92' -> '0.5'
+    PY_alpha: '0.5' -> '0.974'
+    PY_ips: '0.5' -> '0.92'
+  created OK: 34_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_BAT
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 35_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_OBC ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 35_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_OBC (group=transient)
+  orbit    : LTAN06_800km_1213COLD_PY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_BAT: '1' -> '0'
+    IS_COMPO_TX: '1' -> '0'
+    IS_COMPO_RW: '1' -> '0'
+    IS_COMPO_GYRO: '1' -> '0'
+  created OK: 35_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_OBC
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 36_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_OBC ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 36_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_OBC (group=transient)
+  orbit    : LTAN06_800km_1213COLD_MY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_BAT: '1' -> '0'
+    IS_COMPO_TX: '1' -> '0'
+    IS_COMPO_RW: '1' -> '0'
+    IS_COMPO_GYRO: '1' -> '0'
+    MY_alpha: '0.974' -> '0.5'
+    MY_ips: '0.92' -> '0.5'
+    PY_alpha: '0.5' -> '0.974'
+    PY_ips: '0.5' -> '0.92'
+  created OK: 36_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_OBC
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 37_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_TX ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 37_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_TX (group=transient)
+  orbit    : LTAN06_800km_1213COLD_PY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_BAT: '1' -> '0'
+    IS_COMPO_OBC: '1' -> '0'
+    IS_COMPO_RW: '1' -> '0'
+    IS_COMPO_GYRO: '1' -> '0'
+  created OK: 37_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_TX
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 38_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_TX ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 38_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_TX (group=transient)
+  orbit    : LTAN06_800km_1213COLD_MY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_BAT: '1' -> '0'
+    IS_COMPO_OBC: '1' -> '0'
+    IS_COMPO_RW: '1' -> '0'
+    IS_COMPO_GYRO: '1' -> '0'
+    MY_alpha: '0.974' -> '0.5'
+    MY_ips: '0.92' -> '0.5'
+    PY_alpha: '0.5' -> '0.974'
+    PY_ips: '0.5' -> '0.92'
+  created OK: 38_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_TX
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 39_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_RW ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 39_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_RW (group=transient)
+  orbit    : LTAN06_800km_1213COLD_PY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_BAT: '1' -> '0'
+    IS_COMPO_OBC: '1' -> '0'
+    IS_COMPO_TX: '1' -> '0'
+    IS_COMPO_GYRO: '1' -> '0'
+  created OK: 39_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_RW
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 40_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_RW ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 40_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_RW (group=transient)
+  orbit    : LTAN06_800km_1213COLD_MY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_BAT: '1' -> '0'
+    IS_COMPO_OBC: '1' -> '0'
+    IS_COMPO_TX: '1' -> '0'
+    IS_COMPO_GYRO: '1' -> '0'
+    MY_alpha: '0.974' -> '0.5'
+    MY_ips: '0.92' -> '0.5'
+    PY_alpha: '0.5' -> '0.974'
+    PY_ips: '0.5' -> '0.92'
+  created OK: 40_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_RW
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 41_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_GYRO ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 41_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_GYRO (group=transient)
+  orbit    : LTAN06_800km_1213COLD_PY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_BAT: '1' -> '0'
+    IS_COMPO_OBC: '1' -> '0'
+    IS_COMPO_TX: '1' -> '0'
+    IS_COMPO_RW: '1' -> '0'
+  created OK: 41_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_GYRO
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 42_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_GYRO ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 42_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_GYRO (group=transient)
+  orbit    : LTAN06_800km_1213COLD_MY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_BAT: '1' -> '0'
+    IS_COMPO_OBC: '1' -> '0'
+    IS_COMPO_TX: '1' -> '0'
+    IS_COMPO_RW: '1' -> '0'
+    MY_alpha: '0.974' -> '0.5'
+    MY_ips: '0.92' -> '0.5'
+    PY_alpha: '0.5' -> '0.974'
+    PY_ips: '0.5' -> '0.92'
+  created OK: 42_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_GYRO
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 43_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_NO_BAT ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 43_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_NO_BAT (group=transient)
+  orbit    : LTAN06_800km_1213COLD_PY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_BAT: '1' -> '0'
+  created OK: 43_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_NO_BAT
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 44_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_NO_BAT ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 44_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_NO_BAT (group=transient)
+  orbit    : LTAN06_800km_1213COLD_MY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_BAT: '1' -> '0'
+    MY_alpha: '0.974' -> '0.5'
+    MY_ips: '0.92' -> '0.5'
+    PY_alpha: '0.5' -> '0.974'
+    PY_ips: '0.5' -> '0.92'
+  created OK: 44_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_NO_BAT
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 45_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_NO_OBC ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 45_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_NO_OBC (group=transient)
+  orbit    : LTAN06_800km_1213COLD_PY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_OBC: '1' -> '0'
+  created OK: 45_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_NO_OBC
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 46_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_NO_OBC ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 46_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_NO_OBC (group=transient)
+  orbit    : LTAN06_800km_1213COLD_MY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_OBC: '1' -> '0'
+    MY_alpha: '0.974' -> '0.5'
+    MY_ips: '0.92' -> '0.5'
+    PY_alpha: '0.5' -> '0.974'
+    PY_ips: '0.5' -> '0.92'
+  created OK: 46_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_NO_OBC
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 47_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_NO_TX ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 47_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_NO_TX (group=transient)
+  orbit    : LTAN06_800km_1213COLD_PY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_TX: '1' -> '0'
+  created OK: 47_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_NO_TX
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 48_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_NO_TX ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 48_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_NO_TX (group=transient)
+  orbit    : LTAN06_800km_1213COLD_MY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_TX: '1' -> '0'
+    MY_alpha: '0.974' -> '0.5'
+    MY_ips: '0.92' -> '0.5'
+    PY_alpha: '0.5' -> '0.974'
+    PY_ips: '0.5' -> '0.92'
+  created OK: 48_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_NO_TX
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 49_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_NO_RW ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 49_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_NO_RW (group=transient)
+  orbit    : LTAN06_800km_1213COLD_PY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_RW: '1' -> '0'
+  created OK: 49_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_NO_RW
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 50_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_NO_RW ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 50_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_NO_RW (group=transient)
+  orbit    : LTAN06_800km_1213COLD_MY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_RW: '1' -> '0'
+    MY_alpha: '0.974' -> '0.5'
+    MY_ips: '0.92' -> '0.5'
+    PY_alpha: '0.5' -> '0.974'
+    PY_ips: '0.5' -> '0.92'
+  created OK: 50_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_NO_RW
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 51_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_NO_GYRO ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 51_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_NO_GYRO (group=transient)
+  orbit    : LTAN06_800km_1213COLD_PY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_GYRO: '1' -> '0'
+  created OK: 51_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_NO_GYRO
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 52_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_NO_GYRO ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 52_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_NO_GYRO (group=transient)
+  orbit    : LTAN06_800km_1213COLD_MY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_GYRO: '1' -> '0'
+    MY_alpha: '0.974' -> '0.5'
+    MY_ips: '0.92' -> '0.5'
+    PY_alpha: '0.5' -> '0.974'
+    PY_ips: '0.5' -> '0.92'
+  created OK: 52_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_NO_GYRO
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 53_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_BAT_TX_RW ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 53_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_BAT_TX_RW (group=transient)
+  orbit    : LTAN06_800km_1213COLD_PY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_OBC: '1' -> '0'
+    IS_COMPO_GYRO: '1' -> '0'
+  created OK: 53_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_BAT_TX_RW
+
+Done.
+
+exit 0
+
+skip 27_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black: 301 rows
+
+skip 28_LTAN06_800km_1213COLD_MY_STTLCT_PCDU_HEAT_MY_0p5_PY_Black: 301 rows
+
+skip 29_LTAN06_800km_1213COLD_MY_STTLCT_PROP_HEAT_MY_0p5_PY_Black: 301 rows
+
+skip 30_LTAN06_800km_1213COLD_MY_STTLCT_HEAT_MY_0p5_PY_Black: 301 rows
+
+skip 31_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_OFF: 301 rows
+
+skip 32_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_OFF: 301 rows
+
+skip 33_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_BAT: 301 rows
+
+skip 34_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_BAT: 301 rows
+
+skip 35_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_OBC: 301 rows
+
+skip 36_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_OBC: 301 rows
+
+skip 37_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_TX: 301 rows
+
+skip 38_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_TX: 301 rows
+
+skip 39_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_RW: 301 rows
+
+skip 40_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_RW: 301 rows
+
+skip 41_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_GYRO: 301 rows
+
+skip 42_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_GYRO: 301 rows
+
+skip 53_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_BAT_TX_RW: 301 rows
+
+skip 43_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_NO_BAT: 301 rows
+
+skip 44_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_NO_BAT: 301 rows
+
+skip 45_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_NO_OBC: 301 rows
+
+skip 46_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_NO_OBC: 301 rows
+
+skip 47_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_NO_TX: 301 rows
+
+skip 48_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_NO_TX: 301 rows
+
+skip 49_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_NO_RW: 301 rows
+
+skip 50_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_NO_RW: 301 rows
+
+skip 51_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5_COMPO_NO_GYRO: 301 rows
+
+skip 52_LTAN06_800km_1213COLD_MY_ALL_HEAT_MY_0p5_PY_Black_COMPO_NO_GYRO: 301 rows
+
+skip 13_LTAN06_800km_1213COLD_MY_STTLCT_PROP_HEAT_MY_0p5: 301 rows
+C:\ 空き 260.4 GiB
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.thermal_desktop.run_td_cases --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --cases 14 --attach-only --skip-map
+Connecting to TD: C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\research_thermal_model_internal_zy_c1.dwg
+  OpenTD connect mode: ATTACH_TO_TD
+  Connect() … (Ctrl+C may not interrupt native OpenTD waits)
+Selected 1 case(s) in group 'transient': 14:14_LTAN06_800km_1213COLD_MY_STTLCT_PCDU_HEAT_MY_0p5
+
+=== case 14: 14_LTAN06_800km_1213COLD_MY_STTLCT_PCDU_HEAT_MY_0p5 ===
+  running Case Set: 14_LTAN06_800km_1213COLD_MY_STTLCT_PCDU_HEAT_MY_0p5 (group=transient)
+  Case Set run finished
+
+Done.
+
+exit 0
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.femap_deformation.run_generated_case --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --case 14_LTAN06_800km_1213COLD_MY_STTLCT_PCDU_HEAT_MY_0p5 --sinda-out C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\14_LTAN06_800km_1213COLD_MY_STTLCT_PCDU_HEAT_MY_0p5.out --structural-dir C:\Users\Hide\Femap\research_model_internal_zy_c1 --modfem C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+mapping C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\14_LTAN06_800km_1213COLD_MY_STTLCT_PCDU_HEAT_MY_0p5.out
+  301 times -> C:\Users\Hide\Femap\research_model_internal_zy_c1\14_LTAN06_800km_1213COLD_MY_STTLCT_PCDU_HEAT_MY_0p5\temperatures.dat
+Femap: C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+  deleted output sets: 301
+  deleted load sets  : 301
+  load sets after import: 301 (added 301)
+  analysis cases: 301
+  starting Analyze(1) with Simcenter Nastran (C:\PROGRA~1\Siemens\FEMAP2~1\nastran\bin\nastran.exe)
+  output sets: 301
+n: 301
+generated_rms_stt_relative_los_angle_x_urad: 134.827
+hand_rms_stt_relative_los_angle_x_urad: 11.7172
+delta_mean_stt_relative_los_angle_x_urad: -136.541
+delta_maxabs_stt_relative_los_angle_x_urad: 147.63
+generated_rms_stt_relative_los_angle_y_urad: 324.716
+hand_rms_stt_relative_los_angle_y_urad: 414.686
+delta_mean_stt_relative_los_angle_y_urad: -114.193
+delta_maxabs_stt_relative_los_angle_y_urad: 138.308
+generated_rms_stt_relative_los_angle_magnitude_urad: 351.595
+hand_rms_stt_relative_los_angle_magnitude_urad: 414.852
+delta_mean_stt_relative_los_angle_magnitude_urad: -43.8913
+delta_maxabs_stt_relative_los_angle_magnitude_urad: 167.574
+
+exit 0
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\14_LTAN06_800km_1213COLD_MY_STTLCT_PCDU_HEAT_MY_0p5\research_model_generated-0000.dat
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\14_LTAN06_800km_1213COLD_MY_STTLCT_PCDU_HEAT_MY_0p5\research_model_generated-0000.op2
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\14_LTAN06_800km_1213COLD_MY_STTLCT_PCDU_HEAT_MY_0p5\research_model_generated-0001.dat
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\14_LTAN06_800km_1213COLD_MY_STTLCT_PCDU_HEAT_MY_0p5\research_model_generated-0001.op2
+C:\ 空き 261.2 GiB
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.thermal_desktop.run_td_cases --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --cases 15 --attach-only --skip-map
+Connecting to TD: C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\research_thermal_model_internal_zy_c1.dwg
+  OpenTD connect mode: ATTACH_TO_TD
+  Connect() … (Ctrl+C may not interrupt native OpenTD waits)
+Selected 1 case(s) in group 'transient': 15:15_LTAN06_800km_1213COLD_MY_STTLCT_HEAT_MY_0p5
+
+=== case 15: 15_LTAN06_800km_1213COLD_MY_STTLCT_HEAT_MY_0p5 ===
+  running Case Set: 15_LTAN06_800km_1213COLD_MY_STTLCT_HEAT_MY_0p5 (group=transient)
+  Case Set run finished
+
+Done.
+
+exit 0
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.femap_deformation.run_generated_case --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --case 15_LTAN06_800km_1213COLD_MY_STTLCT_HEAT_MY_0p5 --sinda-out C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\15_LTAN06_800km_1213COLD_MY_STTLCT_HEAT_MY_0p5.out --structural-dir C:\Users\Hide\Femap\research_model_internal_zy_c1 --modfem C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+mapping C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\15_LTAN06_800km_1213COLD_MY_STTLCT_HEAT_MY_0p5.out
+  301 times -> C:\Users\Hide\Femap\research_model_internal_zy_c1\15_LTAN06_800km_1213COLD_MY_STTLCT_HEAT_MY_0p5\temperatures.dat
+Femap: C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+  deleted output sets: 301
+  deleted load sets  : 301
+  load sets after import: 301 (added 301)
+  analysis cases: 301
+  starting Analyze(1) with Simcenter Nastran (C:\PROGRA~1\Siemens\FEMAP2~1\nastran\bin\nastran.exe)
+  output sets: 301
+n: 301
+generated_rms_stt_relative_los_angle_x_urad: 126.185
+hand_rms_stt_relative_los_angle_x_urad: 13.0845
+delta_mean_stt_relative_los_angle_x_urad: -131.96
+delta_maxabs_stt_relative_los_angle_x_urad: 143.07
+generated_rms_stt_relative_los_angle_y_urad: 318.889
+hand_rms_stt_relative_los_angle_y_urad: 401.759
+delta_mean_stt_relative_los_angle_y_urad: -107.203
+delta_maxabs_stt_relative_los_angle_y_urad: 131.317
+generated_rms_stt_relative_los_angle_magnitude_urad: 342.947
+hand_rms_stt_relative_los_angle_magnitude_urad: 401.972
+delta_mean_stt_relative_los_angle_magnitude_urad: -40.9217
+delta_maxabs_stt_relative_los_angle_magnitude_urad: 153.752
+
+exit 0
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\15_LTAN06_800km_1213COLD_MY_STTLCT_HEAT_MY_0p5\research_model_generated-0000.dat
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\15_LTAN06_800km_1213COLD_MY_STTLCT_HEAT_MY_0p5\research_model_generated-0000.op2

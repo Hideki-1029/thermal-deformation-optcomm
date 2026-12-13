@@ -1,0 +1,957 @@
+C:\ 空き 260.1 GiB。1ケースの途中で約 6.0 GiB 使い、LOS のあと op2 とデッキを消します。空きが 12 GiB 未満なら止めます。
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.thermal_desktop.create_td_cases --cases 6,20,21,17,23,24,54,55,56,57,58,59,60,61,62,63,64,65,66 --template 8 --dwg C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\research_thermal_model_internal_zy_c1.dwg --attach-only --skip-existing
+Connecting to TD (attach_only=True) …
+  OpenTD connect mode: ATTACH_TO_TD
+  Connect() … (Ctrl+C may not interrupt native OpenTD waits)
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== skip existing 06_LTAN06_800km_1213COLD_PX_STTLCT_HEAT_PX_0p5 ===
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== skip existing 17_LTAN06_800km_1213COLD_MX_STTLCT_HEAT_MX_0p5 ===
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== skip existing 20_LTAN06_800km_1213COLD_PX_STTLCT_PROP_HEAT_PX_0p5 ===
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== skip existing 21_LTAN06_800km_1213COLD_PX_STTLCT_PCDU_HEAT_PX_0p5 ===
+
+=== skip existing 23_LTAN06_800km_1213COLD_MX_STTLCT_PROP_HEAT_MX_0p5 ===
+
+=== skip existing 24_LTAN06_800km_1213COLD_MX_STTLCT_PCDU_HEAT_MX_0p5 ===
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 54_LTAN06_800km_1213COLD_PXPY_STTLCT_HEAT_PXPY_0p5 ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 54_LTAN06_800km_1213COLD_PXPY_STTLCT_HEAT_PXPY_0p5 (group=transient)
+  orbit    : LTAN06_800km_1213COLD_PXPY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_PROP: '1' -> '0'
+    IS_COMPO_PCDU: '1' -> '0'
+    PX_alpha: '0.15' -> '0.5'
+    PX_ips: '0.038' -> '0.5'
+  created OK: 54_LTAN06_800km_1213COLD_PXPY_STTLCT_HEAT_PXPY_0p5
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 55_LTAN06_800km_1213COLD_PXPY_STTLCT_PROP_HEAT_PXPY_0p5 ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 55_LTAN06_800km_1213COLD_PXPY_STTLCT_PROP_HEAT_PXPY_0p5 (group=transient)
+  orbit    : LTAN06_800km_1213COLD_PXPY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_PCDU: '1' -> '0'
+    PX_alpha: '0.15' -> '0.5'
+    PX_ips: '0.038' -> '0.5'
+  created OK: 55_LTAN06_800km_1213COLD_PXPY_STTLCT_PROP_HEAT_PXPY_0p5
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 56_LTAN06_800km_1213COLD_PXPY_STTLCT_PCDU_HEAT_PXPY_0p5 ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 56_LTAN06_800km_1213COLD_PXPY_STTLCT_PCDU_HEAT_PXPY_0p5 (group=transient)
+  orbit    : LTAN06_800km_1213COLD_PXPY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_PROP: '1' -> '0'
+    PX_alpha: '0.15' -> '0.5'
+    PX_ips: '0.038' -> '0.5'
+  created OK: 56_LTAN06_800km_1213COLD_PXPY_STTLCT_PCDU_HEAT_PXPY_0p5
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 57_LTAN06_800km_1213COLD_PX_ALL_HEAT_PX_0p5_COMPO_NO_OBC ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 57_LTAN06_800km_1213COLD_PX_ALL_HEAT_PX_0p5_COMPO_NO_OBC (group=transient)
+  orbit    : LTAN06_800km_1213COLD_PX_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_OBC: '1' -> '0'
+    PX_alpha: '0.15' -> '0.5'
+    PX_ips: '0.038' -> '0.5'
+    PY_alpha: '0.5' -> '0.15'
+    PY_ips: '0.5' -> '0.038'
+  created OK: 57_LTAN06_800km_1213COLD_PX_ALL_HEAT_PX_0p5_COMPO_NO_OBC
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 58_LTAN06_800km_1213COLD_PX_ALL_HEAT_PX_0p5_COMPO_NO_TX ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 58_LTAN06_800km_1213COLD_PX_ALL_HEAT_PX_0p5_COMPO_NO_TX (group=transient)
+  orbit    : LTAN06_800km_1213COLD_PX_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_TX: '1' -> '0'
+    PX_alpha: '0.15' -> '0.5'
+    PX_ips: '0.038' -> '0.5'
+    PY_alpha: '0.5' -> '0.15'
+    PY_ips: '0.5' -> '0.038'
+  created OK: 58_LTAN06_800km_1213COLD_PX_ALL_HEAT_PX_0p5_COMPO_NO_TX
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 59_LTAN06_800km_1213COLD_MX_ALL_HEAT_MX_0p5_COMPO_NO_OBC ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 59_LTAN06_800km_1213COLD_MX_ALL_HEAT_MX_0p5_COMPO_NO_OBC (group=transient)
+  orbit    : LTAN06_800km_1213COLD_MX_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_OBC: '1' -> '0'
+    MX_alpha: '0.15' -> '0.5'
+    MX_ips: '0.038' -> '0.5'
+    PY_alpha: '0.5' -> '0.15'
+    PY_ips: '0.5' -> '0.038'
+  created OK: 59_LTAN06_800km_1213COLD_MX_ALL_HEAT_MX_0p5_COMPO_NO_OBC
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 60_LTAN06_800km_1213COLD_MX_ALL_HEAT_MX_0p5_COMPO_NO_TX ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 60_LTAN06_800km_1213COLD_MX_ALL_HEAT_MX_0p5_COMPO_NO_TX (group=transient)
+  orbit    : LTAN06_800km_1213COLD_MX_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_TX: '1' -> '0'
+    MX_alpha: '0.15' -> '0.5'
+    MX_ips: '0.038' -> '0.5'
+    PY_alpha: '0.5' -> '0.15'
+    PY_ips: '0.5' -> '0.038'
+  created OK: 60_LTAN06_800km_1213COLD_MX_ALL_HEAT_MX_0p5_COMPO_NO_TX
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 61_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_BAT ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 61_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_BAT (group=transient)
+  orbit    : LTAN06_800km_1213COLD_PXPY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_BAT: '1' -> '0'
+    PX_alpha: '0.15' -> '0.5'
+    PX_ips: '0.038' -> '0.5'
+  created OK: 61_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_BAT
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 62_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_OBC ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 62_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_OBC (group=transient)
+  orbit    : LTAN06_800km_1213COLD_PXPY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_OBC: '1' -> '0'
+    PX_alpha: '0.15' -> '0.5'
+    PX_ips: '0.038' -> '0.5'
+  created OK: 62_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_OBC
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 63_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_TX ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 63_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_TX (group=transient)
+  orbit    : LTAN06_800km_1213COLD_PXPY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_TX: '1' -> '0'
+    PX_alpha: '0.15' -> '0.5'
+    PX_ips: '0.038' -> '0.5'
+  created OK: 63_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_TX
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 64_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_RW ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 64_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_RW (group=transient)
+  orbit    : LTAN06_800km_1213COLD_PXPY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_RW: '1' -> '0'
+    PX_alpha: '0.15' -> '0.5'
+    PX_ips: '0.038' -> '0.5'
+  created OK: 64_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_RW
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 65_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_GYRO ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 65_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_GYRO (group=transient)
+  orbit    : LTAN06_800km_1213COLD_PXPY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_GYRO: '1' -> '0'
+    PX_alpha: '0.15' -> '0.5'
+    PX_ips: '0.038' -> '0.5'
+  created OK: 65_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_GYRO
+  note: case_matrix duration_s=18157.3 differs from 3*orbit_period (18156.0); using orbit_catalog
+
+=== create 66_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_OFF ===
+  symbols-from-matrix: on
+  orbit_period_s: 6052.0
+  template : 08_LTAN06_800km_1213COLD_PY_ALL_HEAT_PY_0p5
+  new case : 66_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_OFF (group=transient)
+  orbit    : LTAN06_800km_1213COLD_PXPY_SUN
+  timend   : 18156.0
+  output  : 60.52
+  symbol deltas:
+    IS_COMPO_BAT: '1' -> '0'
+    IS_COMPO_OBC: '1' -> '0'
+    IS_COMPO_TX: '1' -> '0'
+    IS_COMPO_RW: '1' -> '0'
+    IS_COMPO_GYRO: '1' -> '0'
+    PX_alpha: '0.15' -> '0.5'
+    PX_ips: '0.038' -> '0.5'
+  created OK: 66_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_OFF
+
+Done.
+
+exit 0
+C:\ 空き 260.1 GiB
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.thermal_desktop.run_td_cases --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --cases 6 --attach-only --skip-map
+Connecting to TD: C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\research_thermal_model_internal_zy_c1.dwg
+  OpenTD connect mode: ATTACH_TO_TD
+  Connect() … (Ctrl+C may not interrupt native OpenTD waits)
+Selected 1 case(s) in group 'transient': 6:06_LTAN06_800km_1213COLD_PX_STTLCT_HEAT_PX_0p5
+
+=== case 6: 06_LTAN06_800km_1213COLD_PX_STTLCT_HEAT_PX_0p5 ===
+  running Case Set: 06_LTAN06_800km_1213COLD_PX_STTLCT_HEAT_PX_0p5 (group=transient)
+  Case Set run finished
+
+Done.
+
+exit 0
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.femap_deformation.run_generated_case --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --case 06_LTAN06_800km_1213COLD_PX_STTLCT_HEAT_PX_0p5 --sinda-out C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\06_LTAN06_800km_1213COLD_PX_STTLCT_HEAT_PX_0p5.out --structural-dir C:\Users\Hide\Femap\research_model_internal_zy_c1 --modfem C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+mapping C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\06_LTAN06_800km_1213COLD_PX_STTLCT_HEAT_PX_0p5.out
+  301 times -> C:\Users\Hide\Femap\research_model_internal_zy_c1\06_LTAN06_800km_1213COLD_PX_STTLCT_HEAT_PX_0p5\temperatures.dat
+Femap: C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+  deleted output sets: 301
+  deleted load sets  : 301
+  load sets after import: 301 (added 301)
+  analysis cases: 301
+  starting Analyze(1) with Simcenter Nastran (C:\PROGRA~1\Siemens\FEMAP2~1\nastran\bin\nastran.exe)
+  output sets: 0
+  importing research_model_generated-0000.op2
+n: 301
+generated_rms_stt_relative_los_angle_x_urad: 825.134
+hand_rms_stt_relative_los_angle_x_urad: 926.619
+delta_mean_stt_relative_los_angle_x_urad: 94.8989
+delta_maxabs_stt_relative_los_angle_x_urad: 150.999
+generated_rms_stt_relative_los_angle_y_urad: 1122.96
+hand_rms_stt_relative_los_angle_y_urad: 947.544
+delta_mean_stt_relative_los_angle_y_urad: -175.48
+delta_maxabs_stt_relative_los_angle_y_urad: 183.519
+generated_rms_stt_relative_los_angle_magnitude_urad: 1393.51
+hand_rms_stt_relative_los_angle_magnitude_urad: 1325.32
+delta_mean_stt_relative_los_angle_magnitude_urad: 71.54
+delta_maxabs_stt_relative_los_angle_magnitude_urad: 152.787
+
+exit 0
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\06_LTAN06_800km_1213COLD_PX_STTLCT_HEAT_PX_0p5\research_model_generated-0000.dat
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\06_LTAN06_800km_1213COLD_PX_STTLCT_HEAT_PX_0p5\research_model_generated-0000.op2
+C:\ 空き 264.5 GiB
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.thermal_desktop.run_td_cases --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --cases 20 --attach-only --skip-map
+Connecting to TD: C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\research_thermal_model_internal_zy_c1.dwg
+  OpenTD connect mode: ATTACH_TO_TD
+  Connect() … (Ctrl+C may not interrupt native OpenTD waits)
+Selected 1 case(s) in group 'transient': 20:20_LTAN06_800km_1213COLD_PX_STTLCT_PROP_HEAT_PX_0p5
+
+=== case 20: 20_LTAN06_800km_1213COLD_PX_STTLCT_PROP_HEAT_PX_0p5 ===
+  running Case Set: 20_LTAN06_800km_1213COLD_PX_STTLCT_PROP_HEAT_PX_0p5 (group=transient)
+  Case Set run finished
+
+Done.
+
+exit 0
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.femap_deformation.run_generated_case --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --case 20_LTAN06_800km_1213COLD_PX_STTLCT_PROP_HEAT_PX_0p5 --sinda-out C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\20_LTAN06_800km_1213COLD_PX_STTLCT_PROP_HEAT_PX_0p5.out --structural-dir C:\Users\Hide\Femap\research_model_internal_zy_c1 --modfem C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+mapping C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\20_LTAN06_800km_1213COLD_PX_STTLCT_PROP_HEAT_PX_0p5.out
+  301 times -> C:\Users\Hide\Femap\research_model_internal_zy_c1\20_LTAN06_800km_1213COLD_PX_STTLCT_PROP_HEAT_PX_0p5\temperatures.dat
+Femap: C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+  deleted output sets: 602
+  deleted load sets  : 301
+  load sets after import: 301 (added 301)
+  analysis cases: 301
+  starting Analyze(1) with Simcenter Nastran (C:\PROGRA~1\Siemens\FEMAP2~1\nastran\bin\nastran.exe)
+  output sets: 301
+n: 301
+generated_rms_stt_relative_los_angle_x_urad: 777.755
+hand_rms_stt_relative_los_angle_x_urad: 852.037
+delta_mean_stt_relative_los_angle_x_urad: 66.7451
+delta_maxabs_stt_relative_los_angle_x_urad: 121.02
+generated_rms_stt_relative_los_angle_y_urad: 1258.07
+hand_rms_stt_relative_los_angle_y_urad: 1111.39
+delta_mean_stt_relative_los_angle_y_urad: -146.729
+delta_maxabs_stt_relative_los_angle_y_urad: 154.646
+generated_rms_stt_relative_los_angle_magnitude_urad: 1479.07
+hand_rms_stt_relative_los_angle_magnitude_urad: 1400.41
+delta_mean_stt_relative_los_angle_magnitude_urad: 80.6678
+delta_maxabs_stt_relative_los_angle_magnitude_urad: 135.474
+
+exit 0
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\20_LTAN06_800km_1213COLD_PX_STTLCT_PROP_HEAT_PX_0p5\research_model_generated-0000.dat
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\20_LTAN06_800km_1213COLD_PX_STTLCT_PROP_HEAT_PX_0p5\research_model_generated-0000.op2
+C:\ 空き 264.0 GiB
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.thermal_desktop.run_td_cases --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --cases 21 --attach-only --skip-map
+Connecting to TD: C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\research_thermal_model_internal_zy_c1.dwg
+  OpenTD connect mode: ATTACH_TO_TD
+  Connect() … (Ctrl+C may not interrupt native OpenTD waits)
+Selected 1 case(s) in group 'transient': 21:21_LTAN06_800km_1213COLD_PX_STTLCT_PCDU_HEAT_PX_0p5
+
+=== case 21: 21_LTAN06_800km_1213COLD_PX_STTLCT_PCDU_HEAT_PX_0p5 ===
+  running Case Set: 21_LTAN06_800km_1213COLD_PX_STTLCT_PCDU_HEAT_PX_0p5 (group=transient)
+  Case Set run finished
+
+Done.
+
+exit 0
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.femap_deformation.run_generated_case --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --case 21_LTAN06_800km_1213COLD_PX_STTLCT_PCDU_HEAT_PX_0p5 --sinda-out C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\21_LTAN06_800km_1213COLD_PX_STTLCT_PCDU_HEAT_PX_0p5.out --structural-dir C:\Users\Hide\Femap\research_model_internal_zy_c1 --modfem C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+mapping C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\21_LTAN06_800km_1213COLD_PX_STTLCT_PCDU_HEAT_PX_0p5.out
+  301 times -> C:\Users\Hide\Femap\research_model_internal_zy_c1\21_LTAN06_800km_1213COLD_PX_STTLCT_PCDU_HEAT_PX_0p5\temperatures.dat
+Femap: C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+  deleted output sets: 301
+  deleted load sets  : 301
+  load sets after import: 301 (added 301)
+  analysis cases: 301
+  starting Analyze(1) with Simcenter Nastran (C:\PROGRA~1\Siemens\FEMAP2~1\nastran\bin\nastran.exe)
+  output sets: 0
+  importing research_model_generated-0000.op2
+n: 301
+generated_rms_stt_relative_los_angle_x_urad: 817.679
+hand_rms_stt_relative_los_angle_x_urad: 912.114
+delta_mean_stt_relative_los_angle_x_urad: 87.6588
+delta_maxabs_stt_relative_los_angle_x_urad: 143.241
+generated_rms_stt_relative_los_angle_y_urad: 1087.32
+hand_rms_stt_relative_los_angle_y_urad: 908.484
+delta_mean_stt_relative_los_angle_y_urad: -178.909
+delta_maxabs_stt_relative_los_angle_y_urad: 186.846
+generated_rms_stt_relative_los_angle_magnitude_urad: 1360.47
+hand_rms_stt_relative_los_angle_magnitude_urad: 1287.36
+delta_mean_stt_relative_los_angle_magnitude_urad: 76.6277
+delta_maxabs_stt_relative_los_angle_magnitude_urad: 158.22
+
+exit 0
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\21_LTAN06_800km_1213COLD_PX_STTLCT_PCDU_HEAT_PX_0p5\research_model_generated-0000.dat
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\21_LTAN06_800km_1213COLD_PX_STTLCT_PCDU_HEAT_PX_0p5\research_model_generated-0000.op2
+C:\ 空き 263.6 GiB
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.thermal_desktop.run_td_cases --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --cases 17 --attach-only --skip-map
+Connecting to TD: C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\research_thermal_model_internal_zy_c1.dwg
+  OpenTD connect mode: ATTACH_TO_TD
+  Connect() … (Ctrl+C may not interrupt native OpenTD waits)
+Selected 1 case(s) in group 'transient': 17:17_LTAN06_800km_1213COLD_MX_STTLCT_HEAT_MX_0p5
+
+=== case 17: 17_LTAN06_800km_1213COLD_MX_STTLCT_HEAT_MX_0p5 ===
+  running Case Set: 17_LTAN06_800km_1213COLD_MX_STTLCT_HEAT_MX_0p5 (group=transient)
+  Case Set run finished
+
+Done.
+
+exit 0
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.femap_deformation.run_generated_case --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --case 17_LTAN06_800km_1213COLD_MX_STTLCT_HEAT_MX_0p5 --sinda-out C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\17_LTAN06_800km_1213COLD_MX_STTLCT_HEAT_MX_0p5.out --structural-dir C:\Users\Hide\Femap\research_model_internal_zy_c1 --modfem C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+mapping C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\17_LTAN06_800km_1213COLD_MX_STTLCT_HEAT_MX_0p5.out
+  301 times -> C:\Users\Hide\Femap\research_model_internal_zy_c1\17_LTAN06_800km_1213COLD_MX_STTLCT_HEAT_MX_0p5\temperatures.dat
+Femap: C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+  deleted output sets: 602
+  deleted load sets  : 301
+  load sets after import: 301 (added 301)
+  analysis cases: 301
+  starting Analyze(1) with Simcenter Nastran (C:\PROGRA~1\Siemens\FEMAP2~1\nastran\bin\nastran.exe)
+  output sets: 0
+  importing research_model_generated-0000.op2
+n: 301
+generated_rms_stt_relative_los_angle_x_urad: 747.737
+hand_rms_stt_relative_los_angle_x_urad: 1177.34
+delta_mean_stt_relative_los_angle_x_urad: -430.522
+delta_maxabs_stt_relative_los_angle_x_urad: 501.46
+generated_rms_stt_relative_los_angle_y_urad: 1105.1
+hand_rms_stt_relative_los_angle_y_urad: 966.895
+delta_mean_stt_relative_los_angle_y_urad: -138.151
+delta_maxabs_stt_relative_los_angle_y_urad: 157.405
+generated_rms_stt_relative_los_angle_magnitude_urad: 1334.3
+hand_rms_stt_relative_los_angle_magnitude_urad: 1523.49
+delta_mean_stt_relative_los_angle_magnitude_urad: -180.948
+delta_maxabs_stt_relative_los_angle_magnitude_urad: 285.848
+
+exit 0
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\17_LTAN06_800km_1213COLD_MX_STTLCT_HEAT_MX_0p5\research_model_generated-0000.dat
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\17_LTAN06_800km_1213COLD_MX_STTLCT_HEAT_MX_0p5\research_model_generated-0000.op2
+C:\ 空き 263.2 GiB
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.thermal_desktop.run_td_cases --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --cases 23 --attach-only --skip-map
+Connecting to TD: C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\research_thermal_model_internal_zy_c1.dwg
+  OpenTD connect mode: ATTACH_TO_TD
+  Connect() … (Ctrl+C may not interrupt native OpenTD waits)
+Selected 1 case(s) in group 'transient': 23:23_LTAN06_800km_1213COLD_MX_STTLCT_PROP_HEAT_MX_0p5
+
+=== case 23: 23_LTAN06_800km_1213COLD_MX_STTLCT_PROP_HEAT_MX_0p5 ===
+  running Case Set: 23_LTAN06_800km_1213COLD_MX_STTLCT_PROP_HEAT_MX_0p5 (group=transient)
+  Case Set run finished
+
+Done.
+
+exit 0
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.femap_deformation.run_generated_case --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --case 23_LTAN06_800km_1213COLD_MX_STTLCT_PROP_HEAT_MX_0p5 --sinda-out C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\23_LTAN06_800km_1213COLD_MX_STTLCT_PROP_HEAT_MX_0p5.out --structural-dir C:\Users\Hide\Femap\research_model_internal_zy_c1 --modfem C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+mapping C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\23_LTAN06_800km_1213COLD_MX_STTLCT_PROP_HEAT_MX_0p5.out
+  301 times -> C:\Users\Hide\Femap\research_model_internal_zy_c1\23_LTAN06_800km_1213COLD_MX_STTLCT_PROP_HEAT_MX_0p5\temperatures.dat
+Femap: C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+  deleted output sets: 602
+  deleted load sets  : 301
+  load sets after import: 301 (added 301)
+  analysis cases: 301
+  starting Analyze(1) with Simcenter Nastran (C:\PROGRA~1\Siemens\FEMAP2~1\nastran\bin\nastran.exe)
+  output sets: 301
+n: 301
+generated_rms_stt_relative_los_angle_x_urad: 694.996
+hand_rms_stt_relative_los_angle_x_urad: 1111.59
+delta_mean_stt_relative_los_angle_x_urad: -420.891
+delta_maxabs_stt_relative_los_angle_x_urad: 475.79
+generated_rms_stt_relative_los_angle_y_urad: 1241.19
+hand_rms_stt_relative_los_angle_y_urad: 1121.67
+delta_mean_stt_relative_los_angle_y_urad: -119.459
+delta_maxabs_stt_relative_los_angle_y_urad: 137.014
+generated_rms_stt_relative_los_angle_magnitude_urad: 1422.53
+hand_rms_stt_relative_los_angle_magnitude_urad: 1579.17
+delta_mean_stt_relative_los_angle_magnitude_urad: -150.781
+delta_maxabs_stt_relative_los_angle_magnitude_urad: 239.724
+
+exit 0
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\23_LTAN06_800km_1213COLD_MX_STTLCT_PROP_HEAT_MX_0p5\research_model_generated-0000.dat
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\23_LTAN06_800km_1213COLD_MX_STTLCT_PROP_HEAT_MX_0p5\research_model_generated-0000.op2
+C:\ 空き 262.8 GiB
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.thermal_desktop.run_td_cases --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --cases 24 --attach-only --skip-map
+Connecting to TD: C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\research_thermal_model_internal_zy_c1.dwg
+  OpenTD connect mode: ATTACH_TO_TD
+  Connect() … (Ctrl+C may not interrupt native OpenTD waits)
+Selected 1 case(s) in group 'transient': 24:24_LTAN06_800km_1213COLD_MX_STTLCT_PCDU_HEAT_MX_0p5
+
+=== case 24: 24_LTAN06_800km_1213COLD_MX_STTLCT_PCDU_HEAT_MX_0p5 ===
+  running Case Set: 24_LTAN06_800km_1213COLD_MX_STTLCT_PCDU_HEAT_MX_0p5 (group=transient)
+  Case Set run finished
+
+Done.
+
+exit 0
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.femap_deformation.run_generated_case --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --case 24_LTAN06_800km_1213COLD_MX_STTLCT_PCDU_HEAT_MX_0p5 --sinda-out C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\24_LTAN06_800km_1213COLD_MX_STTLCT_PCDU_HEAT_MX_0p5.out --structural-dir C:\Users\Hide\Femap\research_model_internal_zy_c1 --modfem C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+mapping C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\24_LTAN06_800km_1213COLD_MX_STTLCT_PCDU_HEAT_MX_0p5.out
+  301 times -> C:\Users\Hide\Femap\research_model_internal_zy_c1\24_LTAN06_800km_1213COLD_MX_STTLCT_PCDU_HEAT_MX_0p5\temperatures.dat
+Femap: C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+  deleted output sets: 301
+  deleted load sets  : 301
+  load sets after import: 301 (added 301)
+  analysis cases: 301
+  starting Analyze(1) with Simcenter Nastran (C:\PROGRA~1\Siemens\FEMAP2~1\nastran\bin\nastran.exe)
+  output sets: 301
+n: 301
+generated_rms_stt_relative_los_angle_x_urad: 724.28
+hand_rms_stt_relative_los_angle_x_urad: 1150.69
+delta_mean_stt_relative_los_angle_x_urad: -430.305
+delta_maxabs_stt_relative_los_angle_x_urad: 486.778
+generated_rms_stt_relative_los_angle_y_urad: 1070.5
+hand_rms_stt_relative_los_angle_y_urad: 922.022
+delta_mean_stt_relative_los_angle_y_urad: -148.419
+delta_maxabs_stt_relative_los_angle_y_urad: 165.885
+generated_rms_stt_relative_los_angle_magnitude_urad: 1292.5
+hand_rms_stt_relative_los_angle_magnitude_urad: 1474.52
+delta_mean_stt_relative_los_angle_magnitude_urad: -174.229
+delta_maxabs_stt_relative_los_angle_magnitude_urad: 269.873
+
+exit 0
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\24_LTAN06_800km_1213COLD_MX_STTLCT_PCDU_HEAT_MX_0p5\research_model_generated-0000.dat
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\24_LTAN06_800km_1213COLD_MX_STTLCT_PCDU_HEAT_MX_0p5\research_model_generated-0000.op2
+C:\ 空き 262.4 GiB
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.thermal_desktop.run_td_cases --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --cases 54 --attach-only --skip-map
+Connecting to TD: C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\research_thermal_model_internal_zy_c1.dwg
+  OpenTD connect mode: ATTACH_TO_TD
+  Connect() … (Ctrl+C may not interrupt native OpenTD waits)
+Selected 1 case(s) in group 'transient': 54:54_LTAN06_800km_1213COLD_PXPY_STTLCT_HEAT_PXPY_0p5
+
+=== case 54: 54_LTAN06_800km_1213COLD_PXPY_STTLCT_HEAT_PXPY_0p5 ===
+  running Case Set: 54_LTAN06_800km_1213COLD_PXPY_STTLCT_HEAT_PXPY_0p5 (group=transient)
+  Case Set run finished
+
+Done.
+
+exit 0
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.femap_deformation.run_generated_case --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --case 54_LTAN06_800km_1213COLD_PXPY_STTLCT_HEAT_PXPY_0p5 --sinda-out C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\54_LTAN06_800km_1213COLD_PXPY_STTLCT_HEAT_PXPY_0p5.out --structural-dir C:\Users\Hide\Femap\research_model_internal_zy_c1 --modfem C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+mapping C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\54_LTAN06_800km_1213COLD_PXPY_STTLCT_HEAT_PXPY_0p5.out
+  301 times -> C:\Users\Hide\Femap\research_model_internal_zy_c1\54_LTAN06_800km_1213COLD_PXPY_STTLCT_HEAT_PXPY_0p5\temperatures.dat
+Femap: C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+  deleted output sets: 301
+  deleted load sets  : 301
+  load sets after import: 301 (added 301)
+  analysis cases: 301
+  starting Analyze(1) with Simcenter Nastran (C:\PROGRA~1\Siemens\FEMAP2~1\nastran\bin\nastran.exe)
+  output sets: 0
+  importing research_model_generated-0000.op2
+  generated LOS only (301 rows)
+n: 301
+generated_rms_stt_relative_los_angle_x_urad: 362.301
+generated_rms_stt_relative_los_angle_y_urad: 1558.26
+generated_rms_stt_relative_los_angle_magnitude_urad: 1599.82
+
+exit 0
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\54_LTAN06_800km_1213COLD_PXPY_STTLCT_HEAT_PXPY_0p5\research_model_generated-0000.dat
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\54_LTAN06_800km_1213COLD_PXPY_STTLCT_HEAT_PXPY_0p5\research_model_generated-0000.op2
+C:\ 空き 261.9 GiB
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.thermal_desktop.run_td_cases --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --cases 55 --attach-only --skip-map
+Connecting to TD: C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\research_thermal_model_internal_zy_c1.dwg
+  OpenTD connect mode: ATTACH_TO_TD
+  Connect() … (Ctrl+C may not interrupt native OpenTD waits)
+Selected 1 case(s) in group 'transient': 55:55_LTAN06_800km_1213COLD_PXPY_STTLCT_PROP_HEAT_PXPY_0p5
+
+=== case 55: 55_LTAN06_800km_1213COLD_PXPY_STTLCT_PROP_HEAT_PXPY_0p5 ===
+  running Case Set: 55_LTAN06_800km_1213COLD_PXPY_STTLCT_PROP_HEAT_PXPY_0p5 (group=transient)
+  Case Set run finished
+
+Done.
+
+exit 0
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.femap_deformation.run_generated_case --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --case 55_LTAN06_800km_1213COLD_PXPY_STTLCT_PROP_HEAT_PXPY_0p5 --sinda-out C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\55_LTAN06_800km_1213COLD_PXPY_STTLCT_PROP_HEAT_PXPY_0p5.out --structural-dir C:\Users\Hide\Femap\research_model_internal_zy_c1 --modfem C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+mapping C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\55_LTAN06_800km_1213COLD_PXPY_STTLCT_PROP_HEAT_PXPY_0p5.out
+  301 times -> C:\Users\Hide\Femap\research_model_internal_zy_c1\55_LTAN06_800km_1213COLD_PXPY_STTLCT_PROP_HEAT_PXPY_0p5\temperatures.dat
+Femap: C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+  deleted output sets: 602
+  deleted load sets  : 301
+  load sets after import: 301 (added 301)
+  analysis cases: 301
+  starting Analyze(1) with Simcenter Nastran (C:\PROGRA~1\Siemens\FEMAP2~1\nastran\bin\nastran.exe)
+  output sets: 301
+  generated LOS only (301 rows)
+n: 301
+generated_rms_stt_relative_los_angle_x_urad: 376.938
+generated_rms_stt_relative_los_angle_y_urad: 1641.91
+generated_rms_stt_relative_los_angle_magnitude_urad: 1684.62
+
+exit 0
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\55_LTAN06_800km_1213COLD_PXPY_STTLCT_PROP_HEAT_PXPY_0p5\research_model_generated-0000.dat
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\55_LTAN06_800km_1213COLD_PXPY_STTLCT_PROP_HEAT_PXPY_0p5\research_model_generated-0000.op2
+C:\ 空き 261.5 GiB
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.thermal_desktop.run_td_cases --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --cases 56 --attach-only --skip-map
+Connecting to TD: C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\research_thermal_model_internal_zy_c1.dwg
+  OpenTD connect mode: ATTACH_TO_TD
+  Connect() … (Ctrl+C may not interrupt native OpenTD waits)
+Selected 1 case(s) in group 'transient': 56:56_LTAN06_800km_1213COLD_PXPY_STTLCT_PCDU_HEAT_PXPY_0p5
+
+=== case 56: 56_LTAN06_800km_1213COLD_PXPY_STTLCT_PCDU_HEAT_PXPY_0p5 ===
+  running Case Set: 56_LTAN06_800km_1213COLD_PXPY_STTLCT_PCDU_HEAT_PXPY_0p5 (group=transient)
+  Case Set run finished
+
+Done.
+
+exit 0
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.femap_deformation.run_generated_case --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --case 56_LTAN06_800km_1213COLD_PXPY_STTLCT_PCDU_HEAT_PXPY_0p5 --sinda-out C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\56_LTAN06_800km_1213COLD_PXPY_STTLCT_PCDU_HEAT_PXPY_0p5.out --structural-dir C:\Users\Hide\Femap\research_model_internal_zy_c1 --modfem C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+mapping C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\56_LTAN06_800km_1213COLD_PXPY_STTLCT_PCDU_HEAT_PXPY_0p5.out
+  301 times -> C:\Users\Hide\Femap\research_model_internal_zy_c1\56_LTAN06_800km_1213COLD_PXPY_STTLCT_PCDU_HEAT_PXPY_0p5\temperatures.dat
+Femap: C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+  deleted output sets: 301
+  deleted load sets  : 301
+  load sets after import: 301 (added 301)
+  analysis cases: 301
+  starting Analyze(1) with Simcenter Nastran (C:\PROGRA~1\Siemens\FEMAP2~1\nastran\bin\nastran.exe)
+  output sets: 0
+  importing research_model_generated-0000.op2
+  generated LOS only (301 rows)
+n: 301
+generated_rms_stt_relative_los_angle_x_urad: 360.866
+generated_rms_stt_relative_los_angle_y_urad: 1504.56
+generated_rms_stt_relative_los_angle_magnitude_urad: 1547.23
+
+exit 0
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\56_LTAN06_800km_1213COLD_PXPY_STTLCT_PCDU_HEAT_PXPY_0p5\research_model_generated-0000.dat
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\56_LTAN06_800km_1213COLD_PXPY_STTLCT_PCDU_HEAT_PXPY_0p5\research_model_generated-0000.op2
+C:\ 空き 261.1 GiB
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.thermal_desktop.run_td_cases --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --cases 57 --attach-only --skip-map
+Connecting to TD: C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\research_thermal_model_internal_zy_c1.dwg
+  OpenTD connect mode: ATTACH_TO_TD
+  Connect() … (Ctrl+C may not interrupt native OpenTD waits)
+Selected 1 case(s) in group 'transient': 57:57_LTAN06_800km_1213COLD_PX_ALL_HEAT_PX_0p5_COMPO_NO_OBC
+
+=== case 57: 57_LTAN06_800km_1213COLD_PX_ALL_HEAT_PX_0p5_COMPO_NO_OBC ===
+  running Case Set: 57_LTAN06_800km_1213COLD_PX_ALL_HEAT_PX_0p5_COMPO_NO_OBC (group=transient)
+  Case Set run finished
+
+Done.
+
+exit 0
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.femap_deformation.run_generated_case --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --case 57_LTAN06_800km_1213COLD_PX_ALL_HEAT_PX_0p5_COMPO_NO_OBC --sinda-out C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\57_LTAN06_800km_1213COLD_PX_ALL_HEAT_PX_0p5_COMPO_NO_OBC.out --structural-dir C:\Users\Hide\Femap\research_model_internal_zy_c1 --modfem C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+mapping C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\57_LTAN06_800km_1213COLD_PX_ALL_HEAT_PX_0p5_COMPO_NO_OBC.out
+  301 times -> C:\Users\Hide\Femap\research_model_internal_zy_c1\57_LTAN06_800km_1213COLD_PX_ALL_HEAT_PX_0p5_COMPO_NO_OBC\temperatures.dat
+Femap: C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+  deleted output sets: 602
+  deleted load sets  : 301
+  load sets after import: 301 (added 301)
+  analysis cases: 301
+  starting Analyze(1) with Simcenter Nastran (C:\PROGRA~1\Siemens\FEMAP2~1\nastran\bin\nastran.exe)
+  output sets: 0
+  importing research_model_generated-0000.op2
+  generated LOS only (301 rows)
+n: 301
+generated_rms_stt_relative_los_angle_x_urad: 779.972
+generated_rms_stt_relative_los_angle_y_urad: 1237.96
+generated_rms_stt_relative_los_angle_magnitude_urad: 1463.18
+
+exit 0
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\57_LTAN06_800km_1213COLD_PX_ALL_HEAT_PX_0p5_COMPO_NO_OBC\research_model_generated-0000.dat
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\57_LTAN06_800km_1213COLD_PX_ALL_HEAT_PX_0p5_COMPO_NO_OBC\research_model_generated-0000.op2
+C:\ 空き 260.7 GiB
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.thermal_desktop.run_td_cases --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --cases 58 --attach-only --skip-map
+Connecting to TD: C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\research_thermal_model_internal_zy_c1.dwg
+  OpenTD connect mode: ATTACH_TO_TD
+  Connect() … (Ctrl+C may not interrupt native OpenTD waits)
+Selected 1 case(s) in group 'transient': 58:58_LTAN06_800km_1213COLD_PX_ALL_HEAT_PX_0p5_COMPO_NO_TX
+
+=== case 58: 58_LTAN06_800km_1213COLD_PX_ALL_HEAT_PX_0p5_COMPO_NO_TX ===
+  running Case Set: 58_LTAN06_800km_1213COLD_PX_ALL_HEAT_PX_0p5_COMPO_NO_TX (group=transient)
+  Case Set run finished
+
+Done.
+
+exit 0
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.femap_deformation.run_generated_case --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --case 58_LTAN06_800km_1213COLD_PX_ALL_HEAT_PX_0p5_COMPO_NO_TX --sinda-out C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\58_LTAN06_800km_1213COLD_PX_ALL_HEAT_PX_0p5_COMPO_NO_TX.out --structural-dir C:\Users\Hide\Femap\research_model_internal_zy_c1 --modfem C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+mapping C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\58_LTAN06_800km_1213COLD_PX_ALL_HEAT_PX_0p5_COMPO_NO_TX.out
+  301 times -> C:\Users\Hide\Femap\research_model_internal_zy_c1\58_LTAN06_800km_1213COLD_PX_ALL_HEAT_PX_0p5_COMPO_NO_TX\temperatures.dat
+Femap: C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+  deleted output sets: 602
+  deleted load sets  : 301
+  load sets after import: 301 (added 301)
+  analysis cases: 301
+  starting Analyze(1) with Simcenter Nastran (C:\PROGRA~1\Siemens\FEMAP2~1\nastran\bin\nastran.exe)
+  output sets: 301
+  generated LOS only (301 rows)
+n: 301
+generated_rms_stt_relative_los_angle_x_urad: 716.15
+generated_rms_stt_relative_los_angle_y_urad: 1188.82
+generated_rms_stt_relative_los_angle_magnitude_urad: 1387.86
+
+exit 0
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\58_LTAN06_800km_1213COLD_PX_ALL_HEAT_PX_0p5_COMPO_NO_TX\research_model_generated-0000.dat
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\58_LTAN06_800km_1213COLD_PX_ALL_HEAT_PX_0p5_COMPO_NO_TX\research_model_generated-0000.op2
+C:\ 空き 259.7 GiB
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.thermal_desktop.run_td_cases --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --cases 59 --attach-only --skip-map
+Connecting to TD: C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\research_thermal_model_internal_zy_c1.dwg
+  OpenTD connect mode: ATTACH_TO_TD
+  Connect() … (Ctrl+C may not interrupt native OpenTD waits)
+Selected 1 case(s) in group 'transient': 59:59_LTAN06_800km_1213COLD_MX_ALL_HEAT_MX_0p5_COMPO_NO_OBC
+
+=== case 59: 59_LTAN06_800km_1213COLD_MX_ALL_HEAT_MX_0p5_COMPO_NO_OBC ===
+  running Case Set: 59_LTAN06_800km_1213COLD_MX_ALL_HEAT_MX_0p5_COMPO_NO_OBC (group=transient)
+  Case Set run finished
+
+Done.
+
+exit 0
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.femap_deformation.run_generated_case --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --case 59_LTAN06_800km_1213COLD_MX_ALL_HEAT_MX_0p5_COMPO_NO_OBC --sinda-out C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\59_LTAN06_800km_1213COLD_MX_ALL_HEAT_MX_0p5_COMPO_NO_OBC.out --structural-dir C:\Users\Hide\Femap\research_model_internal_zy_c1 --modfem C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+mapping C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\59_LTAN06_800km_1213COLD_MX_ALL_HEAT_MX_0p5_COMPO_NO_OBC.out
+  301 times -> C:\Users\Hide\Femap\research_model_internal_zy_c1\59_LTAN06_800km_1213COLD_MX_ALL_HEAT_MX_0p5_COMPO_NO_OBC\temperatures.dat
+Femap: C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+  deleted output sets: 301
+  deleted load sets  : 301
+  load sets after import: 301 (added 301)
+  analysis cases: 301
+  starting Analyze(1) with Simcenter Nastran (C:\PROGRA~1\Siemens\FEMAP2~1\nastran\bin\nastran.exe)
+  output sets: 301
+  generated LOS only (301 rows)
+n: 301
+generated_rms_stt_relative_los_angle_x_urad: 689.335
+generated_rms_stt_relative_los_angle_y_urad: 1229.26
+generated_rms_stt_relative_los_angle_magnitude_urad: 1409.35
+
+exit 0
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\59_LTAN06_800km_1213COLD_MX_ALL_HEAT_MX_0p5_COMPO_NO_OBC\research_model_generated-0000.dat
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\59_LTAN06_800km_1213COLD_MX_ALL_HEAT_MX_0p5_COMPO_NO_OBC\research_model_generated-0000.op2
+C:\ 空き 259.2 GiB
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.thermal_desktop.run_td_cases --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --cases 60 --attach-only --skip-map
+Connecting to TD: C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\research_thermal_model_internal_zy_c1.dwg
+  OpenTD connect mode: ATTACH_TO_TD
+  Connect() … (Ctrl+C may not interrupt native OpenTD waits)
+Selected 1 case(s) in group 'transient': 60:60_LTAN06_800km_1213COLD_MX_ALL_HEAT_MX_0p5_COMPO_NO_TX
+
+=== case 60: 60_LTAN06_800km_1213COLD_MX_ALL_HEAT_MX_0p5_COMPO_NO_TX ===
+  running Case Set: 60_LTAN06_800km_1213COLD_MX_ALL_HEAT_MX_0p5_COMPO_NO_TX (group=transient)
+  Case Set run finished
+
+Done.
+
+exit 0
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.femap_deformation.run_generated_case --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --case 60_LTAN06_800km_1213COLD_MX_ALL_HEAT_MX_0p5_COMPO_NO_TX --sinda-out C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\60_LTAN06_800km_1213COLD_MX_ALL_HEAT_MX_0p5_COMPO_NO_TX.out --structural-dir C:\Users\Hide\Femap\research_model_internal_zy_c1 --modfem C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+mapping C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\60_LTAN06_800km_1213COLD_MX_ALL_HEAT_MX_0p5_COMPO_NO_TX.out
+  301 times -> C:\Users\Hide\Femap\research_model_internal_zy_c1\60_LTAN06_800km_1213COLD_MX_ALL_HEAT_MX_0p5_COMPO_NO_TX\temperatures.dat
+Femap: C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+  deleted output sets: 301
+  deleted load sets  : 301
+  load sets after import: 301 (added 301)
+  analysis cases: 301
+  starting Analyze(1) with Simcenter Nastran (C:\PROGRA~1\Siemens\FEMAP2~1\nastran\bin\nastran.exe)
+  output sets: 301
+  generated LOS only (301 rows)
+n: 301
+generated_rms_stt_relative_los_angle_x_urad: 811.766
+generated_rms_stt_relative_los_angle_y_urad: 1170.73
+generated_rms_stt_relative_los_angle_magnitude_urad: 1424.63
+
+exit 0
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\60_LTAN06_800km_1213COLD_MX_ALL_HEAT_MX_0p5_COMPO_NO_TX\research_model_generated-0000.dat
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\60_LTAN06_800km_1213COLD_MX_ALL_HEAT_MX_0p5_COMPO_NO_TX\research_model_generated-0000.op2
+C:\ 空き 258.8 GiB
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.thermal_desktop.run_td_cases --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --cases 61 --attach-only --skip-map
+Connecting to TD: C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\research_thermal_model_internal_zy_c1.dwg
+  OpenTD connect mode: ATTACH_TO_TD
+  Connect() … (Ctrl+C may not interrupt native OpenTD waits)
+Selected 1 case(s) in group 'transient': 61:61_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_BAT
+
+=== case 61: 61_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_BAT ===
+  running Case Set: 61_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_BAT (group=transient)
+  Case Set run finished
+
+Done.
+
+exit 0
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.femap_deformation.run_generated_case --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --case 61_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_BAT --sinda-out C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\61_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_BAT.out --structural-dir C:\Users\Hide\Femap\research_model_internal_zy_c1 --modfem C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+mapping C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\61_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_BAT.out
+  301 times -> C:\Users\Hide\Femap\research_model_internal_zy_c1\61_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_BAT\temperatures.dat
+Femap: C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+  deleted output sets: 301
+  deleted load sets  : 301
+  load sets after import: 301 (added 301)
+  analysis cases: 301
+  starting Analyze(1) with Simcenter Nastran (C:\PROGRA~1\Siemens\FEMAP2~1\nastran\bin\nastran.exe)
+  output sets: 0
+  importing research_model_generated-0000.op2
+  generated LOS only (301 rows)
+n: 301
+generated_rms_stt_relative_los_angle_x_urad: 345.659
+generated_rms_stt_relative_los_angle_y_urad: 1595.88
+generated_rms_stt_relative_los_angle_magnitude_urad: 1632.89
+
+exit 0
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\61_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_BAT\research_model_generated-0000.dat
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\61_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_BAT\research_model_generated-0000.op2
+C:\ 空き 258.4 GiB
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.thermal_desktop.run_td_cases --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --cases 62 --attach-only --skip-map
+Connecting to TD: C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\research_thermal_model_internal_zy_c1.dwg
+  OpenTD connect mode: ATTACH_TO_TD
+  Connect() … (Ctrl+C may not interrupt native OpenTD waits)
+Selected 1 case(s) in group 'transient': 62:62_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_OBC
+
+=== case 62: 62_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_OBC ===
+  running Case Set: 62_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_OBC (group=transient)
+  Case Set run finished
+
+Done.
+
+exit 0
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.femap_deformation.run_generated_case --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --case 62_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_OBC --sinda-out C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\62_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_OBC.out --structural-dir C:\Users\Hide\Femap\research_model_internal_zy_c1 --modfem C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+mapping C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\62_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_OBC.out
+  301 times -> C:\Users\Hide\Femap\research_model_internal_zy_c1\62_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_OBC\temperatures.dat
+Femap: C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+  deleted output sets: 602
+  deleted load sets  : 301
+  load sets after import: 301 (added 301)
+  analysis cases: 301
+  starting Analyze(1) with Simcenter Nastran (C:\PROGRA~1\Siemens\FEMAP2~1\nastran\bin\nastran.exe)
+  output sets: 0
+  importing research_model_generated-0000.op2
+  generated LOS only (301 rows)
+n: 301
+generated_rms_stt_relative_los_angle_x_urad: 373.934
+generated_rms_stt_relative_los_angle_y_urad: 1617.82
+generated_rms_stt_relative_los_angle_magnitude_urad: 1660.47
+
+exit 0
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\62_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_OBC\research_model_generated-0000.dat
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\62_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_OBC\research_model_generated-0000.op2
+C:\ 空き 257.9 GiB
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.thermal_desktop.run_td_cases --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --cases 63 --attach-only --skip-map
+Connecting to TD: C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\research_thermal_model_internal_zy_c1.dwg
+  OpenTD connect mode: ATTACH_TO_TD
+  Connect() … (Ctrl+C may not interrupt native OpenTD waits)
+Selected 1 case(s) in group 'transient': 63:63_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_TX
+
+=== case 63: 63_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_TX ===
+  running Case Set: 63_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_TX (group=transient)
+  Case Set run finished
+
+Done.
+
+exit 0
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.femap_deformation.run_generated_case --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --case 63_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_TX --sinda-out C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\63_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_TX.out --structural-dir C:\Users\Hide\Femap\research_model_internal_zy_c1 --modfem C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+mapping C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\63_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_TX.out
+  301 times -> C:\Users\Hide\Femap\research_model_internal_zy_c1\63_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_TX\temperatures.dat
+Femap: C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+  deleted output sets: 602
+  deleted load sets  : 301
+  load sets after import: 301 (added 301)
+  analysis cases: 301
+  starting Analyze(1) with Simcenter Nastran (C:\PROGRA~1\Siemens\FEMAP2~1\nastran\bin\nastran.exe)
+  output sets: 0
+  importing research_model_generated-0000.op2
+  generated LOS only (301 rows)
+n: 301
+generated_rms_stt_relative_los_angle_x_urad: 464.591
+generated_rms_stt_relative_los_angle_y_urad: 1580.41
+generated_rms_stt_relative_los_angle_magnitude_urad: 1647.28
+
+exit 0
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\63_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_TX\research_model_generated-0000.dat
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\63_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_TX\research_model_generated-0000.op2
+C:\ 空き 257.5 GiB
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.thermal_desktop.run_td_cases --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --cases 64 --attach-only --skip-map
+Connecting to TD: C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\research_thermal_model_internal_zy_c1.dwg
+  OpenTD connect mode: ATTACH_TO_TD
+  Connect() … (Ctrl+C may not interrupt native OpenTD waits)
+Selected 1 case(s) in group 'transient': 64:64_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_RW
+
+=== case 64: 64_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_RW ===
+  running Case Set: 64_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_RW (group=transient)
+  Case Set run finished
+
+Done.
+
+exit 0
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.femap_deformation.run_generated_case --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --case 64_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_RW --sinda-out C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\64_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_RW.out --structural-dir C:\Users\Hide\Femap\research_model_internal_zy_c1 --modfem C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+mapping C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\64_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_RW.out
+  301 times -> C:\Users\Hide\Femap\research_model_internal_zy_c1\64_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_RW\temperatures.dat
+Femap: C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+  deleted output sets: 602
+  deleted load sets  : 301
+  load sets after import: 301 (added 301)
+  analysis cases: 301
+  starting Analyze(1) with Simcenter Nastran (C:\PROGRA~1\Siemens\FEMAP2~1\nastran\bin\nastran.exe)
+  output sets: 301
+  generated LOS only (301 rows)
+n: 301
+generated_rms_stt_relative_los_angle_x_urad: 371.934
+generated_rms_stt_relative_los_angle_y_urad: 1571.83
+generated_rms_stt_relative_los_angle_magnitude_urad: 1615.24
+
+exit 0
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\64_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_RW\research_model_generated-0000.dat
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\64_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_RW\research_model_generated-0000.op2
+C:\ 空き 257.1 GiB
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.thermal_desktop.run_td_cases --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --cases 65 --attach-only --skip-map
+Connecting to TD: C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\research_thermal_model_internal_zy_c1.dwg
+  OpenTD connect mode: ATTACH_TO_TD
+  Connect() … (Ctrl+C may not interrupt native OpenTD waits)
+Selected 1 case(s) in group 'transient': 65:65_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_GYRO
+
+=== case 65: 65_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_GYRO ===
+  running Case Set: 65_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_GYRO (group=transient)
+  Case Set run finished
+
+Done.
+
+exit 0
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.femap_deformation.run_generated_case --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --case 65_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_GYRO --sinda-out C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\65_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_GYRO.out --structural-dir C:\Users\Hide\Femap\research_model_internal_zy_c1 --modfem C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+mapping C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\65_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_GYRO.out
+  301 times -> C:\Users\Hide\Femap\research_model_internal_zy_c1\65_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_GYRO\temperatures.dat
+Femap: C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+  deleted output sets: 301
+  deleted load sets  : 301
+  load sets after import: 301 (added 301)
+  analysis cases: 301
+  starting Analyze(1) with Simcenter Nastran (C:\PROGRA~1\Siemens\FEMAP2~1\nastran\bin\nastran.exe)
+  output sets: 301
+  generated LOS only (301 rows)
+n: 301
+generated_rms_stt_relative_los_angle_x_urad: 381.481
+generated_rms_stt_relative_los_angle_y_urad: 1596.52
+generated_rms_stt_relative_los_angle_magnitude_urad: 1641.46
+
+exit 0
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\65_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_GYRO\research_model_generated-0000.dat
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\65_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_NO_GYRO\research_model_generated-0000.op2
+C:\ 空き 256.7 GiB
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.thermal_desktop.run_td_cases --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --cases 66 --attach-only --skip-map
+Connecting to TD: C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\research_thermal_model_internal_zy_c1.dwg
+  OpenTD connect mode: ATTACH_TO_TD
+  Connect() … (Ctrl+C may not interrupt native OpenTD waits)
+Selected 1 case(s) in group 'transient': 66:66_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_OFF
+
+=== case 66: 66_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_OFF ===
+  running Case Set: 66_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_OFF (group=transient)
+  Case Set run finished
+
+Done.
+
+exit 0
+
+$ C:\Users\Hide\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe -m src.femap_deformation.run_generated_case --spec C:\Users\Hide\repository\thermal-deformation-optcomm\inputs\spacecraft_models\internal_zy_c1.yaml --case 66_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_OFF --sinda-out C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\66_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_OFF.out --structural-dir C:\Users\Hide\Femap\research_model_internal_zy_c1 --modfem C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+mapping C:\Users\Hide\v2_Thermal_Desktop_Models\research_thermal_model_internal_zy_c1\transient\66_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_OFF.out
+  301 times -> C:\Users\Hide\Femap\research_model_internal_zy_c1\66_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_OFF\temperatures.dat
+Femap: C:\Users\Hide\Femap\research_model_internal_zy_c1\research_model_generated.modfem
+  deleted output sets: 301
+  deleted load sets  : 301
+  load sets after import: 301 (added 301)
+  analysis cases: 301
+  starting Analyze(1) with Simcenter Nastran (C:\PROGRA~1\Siemens\FEMAP2~1\nastran\bin\nastran.exe)
+  output sets: 0
+  importing research_model_generated-0000.op2
+  generated LOS only (301 rows)
+n: 301
+generated_rms_stt_relative_los_angle_x_urad: 429.935
+generated_rms_stt_relative_los_angle_y_urad: 1612.68
+generated_rms_stt_relative_los_angle_magnitude_urad: 1669.01
+
+exit 0
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\66_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_OFF\research_model_generated-0000.dat
+deleted C:\Users\Hide\Femap\research_model_internal_zy_c1\66_LTAN06_800km_1213COLD_PXPY_ALL_HEAT_PXPY_0p5_COMPO_OFF\research_model_generated-0000.op2

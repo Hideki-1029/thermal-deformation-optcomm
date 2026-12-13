@@ -1,0 +1,25 @@
+# Run with: python scripts/run_case_batch.py runs/internal_zy_c1_direction_heat.yaml
+spec: inputs/spacecraft_models/internal_zy_c1.yaml
+template_case: 8
+cases:
+  # PROP / PCDU: OFF/OFF, ON/OFF, OFF/ON for each existing all-ON baseline.
+  - 6   # PX; baseline 05
+  - 20
+  - 21
+  - 17  # MX; baseline 09
+  - 23
+  - 24
+  - 54  # PX+PY; baseline 26
+  - 55
+  - 56
+  # Additional components, with PROP and PCDU ON throughout.
+  - 57  # PX: OBC OFF
+  - 58  # PX: TX OFF
+  - 59  # MX: OBC OFF
+  - 60  # MX: TX OFF
+  - 61  # PX+PY: BAT OFF
+  - 62  # PX+PY: OBC OFF
+  - 63  # PX+PY: TX OFF
+  - 64  # PX+PY: RW OFF
+  - 65  # PX+PY: GYRO OFF
+  - 66  # PX+PY: all five additional components OFF
