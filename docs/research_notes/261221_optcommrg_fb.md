@@ -65,13 +65,17 @@
 
 ### **理論的な観点**
 
-線形熱弾性解析では、剛性行列を \\(\mathbf K\\)、温度場を \\(\Delta\mathbf T\\) とすると、
+線形熱弾性解析では、剛性行列を **K**、温度場を Δ**T** とすると、
 
-\\[ \mathbf K\mathbf u=\mathbf B\Delta\mathbf T \\]
+$$
+\mathbf K\mathbf u=\mathbf B\Delta\mathbf T
+$$
 
 LOS誤差が微小変形の線形結合で表せるとすれば、
 
-\\[ \boldsymbol\theta =\mathbf C\mathbf u =\mathbf C\mathbf K^{-1}\mathbf B \Delta\mathbf T \\]
+$$
+\boldsymbol\theta =\mathbf C\mathbf u =\mathbf C\mathbf K^{-1}\mathbf B \Delta\mathbf T
+$$
 
 となる。
 
@@ -202,7 +206,7 @@ ntrs.nasa.gov+1
 
 # **3.63 µrad**
 
-\\(\sigma\_\theta=|a|\sqrt{2}\sigma_T\\)外部パネル間の温度差の項のみを評価。他の温度項、系統誤差、誤差相関は含まない。
+σ<sub>θ</sub> = |a|√2 σ<sub>T</sub> 外部パネル間の温度差の項のみを評価。他の温度項、系統誤差、誤差相関は含まない。
 
 今の予測式が3 µrad程度のRMSEを達成していることを考えると、実用上かなり重要な検討になる。
 
